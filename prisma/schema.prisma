@@ -1,67 +1,26 @@
-// prisma/schema.prisma
-
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
 }
 
 model User {
   id        String   @id @default(cuid())
-  name      String
+  name      String?
   email     String   @unique
   password  String
-  role      Role     @default(USER)
-  createdAt DateTime @default(now())
-
   stories   Story[]
-  messages  ContactMessage[]
+  createdAt DateTime @default(now())
 }
 
 model Story {
-  id        String      @id @default(cuid())
+  id        String   @id @default(cuid())
   title     String
-  excerpt   String
   content   String
-  tag       String
-  author    String
-  location  String
-  status    StoryStatus @default(PENDING)
-  createdAt DateTime    @default(now())
-
   userId    String
-  user      User        @relation(fields: [userId], references: [id])
-}
-
-model ContactMessage {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  message   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
-
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id])
-}
-
-model AiChatLog {
-  id        String   @id @default(cuid())
-  userEmail String?
-  message   String
-  reply     String
-  createdAt DateTime @default(now())
-}
-
-enum Role {
-  USER
-  ADMIN
-}
-
-enum StoryStatus {
-  PENDING
-  APPROVED
-  REJECTED
 }
