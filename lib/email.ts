@@ -1,7 +1,9 @@
 // lib/email.ts
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
+  : null;
 
 const TEAM_EMAILS = [
   "empowerbrosmw@gmail.com",
@@ -12,9 +14,17 @@ const TEAM_EMAILS = [
 const FROM =
   process.env.RESEND_FROM_EMAIL ?? "EmpowerBros <onboarding@resend.dev>";
 
+async function sendEmail(payload: Parameters<NonNullable<typeof resend>["emails"]["send"]>[0]) {
+  if (!resend) {
+    console.warn("RESEND_API_KEY is not set; skipping email send.");
+    return;
+  }
+  await resend.emails.send(payload);
+}
+
 // ── New user registered ────────────────────────────────────────────────────
 export async function sendNewUserEmail(user: { name: string; email: string }) {
-  await resend.emails.send({
+  await sendEmail({
     from: FROM,
     to: TEAM_EMAILS,
     subject: `🆕 New member joined — ${user.name}`,
@@ -41,7 +51,7 @@ export async function sendNewStoryEmail(story: {
   tag: string;
   excerpt: string;
 }) {
-  await resend.emails.send({
+  await sendEmail({
     from: FROM,
     to: TEAM_EMAILS,
     subject: `📖 New story submitted — "${story.title}"`,
@@ -69,7 +79,7 @@ export async function sendContactEmail(msg: {
   email: string;
   message: string;
 }) {
-  await resend.emails.send({
+  await sendEmail({
     from: FROM,
     to: TEAM_EMAILS,
     subject: `💬 New message from ${msg.name}`,
@@ -107,7 +117,7 @@ export async function sendAiChatAlert(chat: {
 
   if (!isCrisis) return; // Only email for crisis messages — avoid inbox spam
 
-  await resend.emails.send({
+  await sendEmail({
     from: FROM,
     to: TEAM_EMAILS,
     subject: `🚨 Crisis message detected in AI chat`,
