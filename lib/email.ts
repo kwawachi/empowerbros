@@ -9,7 +9,8 @@ const TEAM_EMAILS = [
   "georgesichinga31@gmail.com",
 ];
 
-const FROM = "EmpowerBros <empowerbrosmw@gmail.com>";
+const FROM =
+  process.env.RESEND_FROM_EMAIL ?? "EmpowerBros <onboarding@resend.dev>";
 
 // ── New user registered ────────────────────────────────────────────────────
 export async function sendNewUserEmail(user: { name: string; email: string }) {
