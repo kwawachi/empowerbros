@@ -41,7 +41,7 @@ export default function RegisterPage() {
       password: form.password,
       redirect: false,
     });
-    router.push("/");
+    router.push("/dashboard");
     router.refresh();
   }
 
@@ -60,7 +60,7 @@ export default function RegisterPage() {
 
         <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-8">
           <h1 className="text-xl font-black text-white mb-1 tracking-tight">
-            Join EmpowerBros
+            Sign Up
           </h1>
           <p className="text-xs text-gray-500 mb-6">
             Free forever. Your story matters.
@@ -99,7 +99,7 @@ export default function RegisterPage() {
               disabled={loading}
               className="w-full py-3 bg-purple-700 hover:bg-purple-600 text-white font-black text-sm rounded-full transition-colors disabled:opacity-40 mt-1"
             >
-              {loading ? "Creating account…" : "Create free account"}
+              {loading ? "Creating account…" : "Sign up"}
             </button>
           </form>
 

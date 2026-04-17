@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import NavigationBar from "@/components/ui/navigation-bar";
 
 const FLOATING_WORDS = [
   "Mental Health", "Peer Support", "Malawi", "Breaking Stigma",
@@ -41,7 +42,7 @@ type Message = { role: "bot" | "user"; text: string };
 
 const WELCOME: Message = {
   role: "bot",
-  text: "Hi...,you. I'm Empower AI, a safe and confidential space to talk. What's on your mind today?",
+  text: "Hi there. I am here to listen and support you. What is on your mind today?",
 };
 
 function AiChat() {
@@ -88,62 +89,93 @@ function AiChat() {
   }
 
   return (
-    <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-6">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-11 h-11 bg-purple-700 rounded-xl flex items-center justify-center text-xl">
-          🤖
-        </div>
-        <div>
-          <div className="font-bold text-white text-base">Empower AI</div>
-          <div className="text-[10px] text-purple-400 font-bold tracking-widest uppercase">
-            Always here · Confidential · Free
+    <div className="bg-[#0f0a1e] border border-purple-500/20 rounded-2xl overflow-hidden shadow-2xl shadow-purple-950/50 flex flex-col h-[460px] sm:h-[520px]">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-5 py-4 border-b border-purple-500/15 bg-purple-950/40">
+        <div className="relative">
+          <div className="w-9 h-9 bg-gradient-to-br from-purple-400 to-purple-800 rounded-xl flex items-center justify-center text-base flex-shrink-0 shadow-lg shadow-purple-900/50">
+            ✦
           </div>
+          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#0f0a1e]" />
         </div>
+        <div className="flex-1">
+          <div className="font-bold text-white text-sm leading-none mb-0.5">Empower AI</div>
+          <div className="text-[10px] text-emerald-400/80 font-semibold tracking-wide">Online · Peer Support</div>
+        </div>
+        <span className="text-[9px] text-purple-600 font-bold uppercase tracking-widest px-2 py-1 rounded-full border border-purple-500/20">Confidential</span>
       </div>
 
-      <div className="flex flex-col gap-3 max-h-72 overflow-y-auto mb-5 pr-1">
+      {/* Disclaimer */}
+      <div className="bg-amber-950/25 border-b border-amber-500/15 px-5 py-2.5 flex items-start gap-2">
+        <span className="text-amber-500 text-xs mt-0.5 flex-shrink-0">⚠</span>
+        <p className="text-[10px] text-amber-400/75 leading-snug">
+          This is a peer support tool. It is <strong className="text-amber-400/90">not a substitute for professional mental health care</strong>. For clinical help, please contact a qualified professional or call the crisis lines below.
+        </p>
+      </div>
+
+      {/* Messages */}
+      <div className="flex flex-col gap-3 flex-1 overflow-y-auto px-5 py-4 bg-[#09070f]/50">
         {messages.map((m, i) => (
-          <div
-            key={i}
-            className={`rounded-xl px-4 py-3 text-sm leading-relaxed max-w-[86%] ${
-              m.role === "bot"
-                ? "bg-purple-900/40 border border-purple-500/20 text-purple-200 self-start"
-                : "bg-white/5 border border-white/10 text-gray-300 self-end"
-            }`}
-          >
-            {m.text}
+          <div key={i} className={`flex gap-2.5 ${m.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
+            {m.role === "bot" && (
+              <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-purple-800 rounded-lg flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">
+                ✦
+              </div>
+            )}
+            <div
+              className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed max-w-[80%] ${
+                m.role === "bot"
+                  ? "bg-purple-900/40 border border-purple-500/20 text-purple-100 rounded-tl-sm"
+                  : "bg-purple-700/40 border border-purple-400/20 text-white rounded-tr-sm"
+              }`}
+            >
+              {m.text}
+            </div>
           </div>
         ))}
         {loading && (
-          <div className="bg-purple-900/40 border border-purple-500/20 text-purple-300 rounded-xl px-4 py-3 text-sm max-w-[86%] self-start">
-            <span className="animate-pulse">Thinking…</span>
+          <div className="flex gap-2.5">
+            <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-purple-800 rounded-lg flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">✦</div>
+            <div className="bg-purple-900/40 border border-purple-500/20 text-purple-300 rounded-2xl rounded-tl-sm px-4 py-3 text-sm flex items-center gap-1">
+              <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+              <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+              <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+            </div>
           </div>
         )}
         <div ref={endRef} />
       </div>
 
-      <div className="flex gap-3">
+      {/* Input */}
+      <div className="flex gap-2 px-4 py-3 border-t border-purple-500/15 bg-purple-950/20">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
-          placeholder="Share what's on your mind…"
-          className="flex-1 bg-white/5 border border-purple-500/20 rounded-full px-4 py-2.5 text-sm text-white placeholder-purple-500/50 outline-none focus:border-purple-400/50"
+          placeholder="Share what is on your mind…"
+          className="flex-1 bg-white/5 border border-purple-500/20 rounded-full px-4 py-2 text-sm text-white placeholder-purple-500/40 outline-none focus:border-purple-400/50 transition-colors"
         />
         <button
           onClick={send}
           disabled={loading || !input.trim()}
-          className="px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white text-sm font-bold rounded-full disabled:opacity-40 transition-colors"
+          className="w-9 h-9 flex items-center justify-center bg-purple-700 hover:bg-purple-600 disabled:bg-purple-900/40 text-white rounded-full transition-colors disabled:opacity-40 flex-shrink-0"
         >
-          Send
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
         </button>
       </div>
 
-      <p className="text-[10px] text-purple-600 mt-3 text-center">
-        Not a substitute for professional help. If you are in crisis,{" "}
-        <a href="/resources" className="underline">reach out here</a>.
-      </p>
+      {/* Crisis footer */}
+      <div className="px-5 py-2.5 bg-red-950/20 border-t border-red-500/10 text-center">
+        <p className="text-[10px] text-red-400/60">
+          Crisis lines:{" "}
+          <a href="tel:+2651524311" className="font-bold text-red-400/80 hover:text-red-400 transition-colors">+265 1 524 311</a>
+          {" · "}
+          <a href="tel:+265992254413" className="font-bold text-red-400/80 hover:text-red-400 transition-colors">+265 992 254 413</a>
+        </p>
+      </div>
     </div>
   );
 }
@@ -211,7 +243,8 @@ const TEAM = [
     name: "Christopher Chisi",
     role: "Founder & Director",
     bio: "Graduate student in applied data science. USAID Youth Well-Being Prize finalist. Building EmpowerBros to close the mental health gap for Malawian youth.",
-    link: null,
+    link: "https://kwawachi.github.io/",
+    gradient: "from-purple-500 to-violet-700",
   },
   {
     initials: "GS",
@@ -219,111 +252,160 @@ const TEAM = [
     role: "Co-Founder",
     bio: "MSc Applied Data Science candidate at LUANAR. Agricultural economist, HPC researcher, and R & Python facilitator bringing data-driven thinking to community mental health.",
     link: "https://georgesichinga.github.io/",
+    gradient: "from-indigo-500 to-purple-700",
   },
   {
     initials: "LM",
     name: "Lauryn Mposi",
     role: "Planning & Events Officer",
-    bio: "BSc Development Economics graduate translating economic insight into community impact  designing and coordinating EmpowerBros events and programmes across Malawi.",
+    bio: "BSc Development Economics graduate translating economic insight into community impact — designing and coordinating EmpowerBros events and programmes across Malawi.",
     link: null,
+    gradient: "from-violet-500 to-purple-800",
   },
 ];
 
-// ── Real Malawi mental health statistics (sourced from MPS, WHO, Ministry of Health) ──
-const MH_STATS = [
-  {
-    figure: "281",
-    label: "suicide deaths in Malawi in just the first 6 months of 2024",
-    sub: "20% rise from the same period in 2023, Malawi Police Service",
-    color: "text-red-400",
-    border: "border-red-500/20",
-    bg: "bg-red-900/10",
-  },
-  {
-    figure: "87%",
-    label: "of those who died by suicide in 2024 were male",
-    sub: "246 of 281 cases: young men aged 20–39 most affected",
-    color: "text-orange-400",
-    border: "border-orange-500/20",
-    bg: "bg-orange-900/10",
-  },
-  {
-    figure: "11.6",
-    label: "suicides per 100,000 people in Malawi",
-    sub: "Above the global average of 10.5, VOA / Malawi Police Service",
-    color: "text-amber-400",
-    border: "border-amber-500/20",
-    bg: "bg-amber-900/10",
-  },
-  {
-    figure: "5",
-    label: "psychiatrists serving a population of over 20 million",
-    sub: "One public mental health hospital in the entire country",
-    color: "text-purple-400",
-    border: "border-purple-500/20",
-    bg: "bg-purple-900/10",
-  },
-  {
-    figure: "7.9%",
-    label: "of Malawians reported suicidal behaviour in the past year",
-    sub: "Ideation, planning, or attempt, national representative survey",
-    color: "text-blue-400",
-    border: "border-blue-500/20",
-    bg: "bg-blue-900/10",
-  },
-  {
-    figure: "2×",
-    label: "suicide cases doubled between 2018 and 2022",
-    sub: "From 128 to 292 cases and still rising each year since",
-    color: "text-pink-400",
-    border: "border-pink-500/20",
-    bg: "bg-pink-900/10",
-  },
+// ── Analytics Section ────────────────────────────────────────────────────────
+function DonutChart({ pct, color, animated }: { pct: number; color: string; animated: boolean }) {
+  const size = 96, sw = 7;
+  const r = (size - sw * 2) / 2;
+  const circ = 2 * Math.PI * r;
+  // strokeDashoffset transition is far more reliable than strokeDasharray across browsers
+  const offset = animated ? circ * (1 - Math.max(pct, 1.5) / 100) : circ;
+  const cx = size / 2, cy = size / 2;
+  return (
+    <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={sw} />
+      <circle
+        cx={cx} cy={cy} r={r} fill="none"
+        stroke={color} strokeWidth={sw}
+        strokeDasharray={circ}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+        style={{ transition: "stroke-dashoffset 1.4s ease-out" }}
+      />
+    </svg>
+  );
+}
+
+const IMPACT_STATS = [
+  { value: "<10", pct: 2, label: "psychiatrists serving 19 million people", note: "critically low", color: "#f87171" },
+  { value: "80+", pct: 80, label: "youth served in our 2024 Lilongwe pilot", note: "and growing", color: "#a78bfa" },
+  { value: "<1%", pct: 1, label: "of young people access mental health services", note: "access gap", color: "#fb923c" },
 ];
+
+const CRISIS_BARS = [
+  { figure: "281", label: "suicide deaths in the first 6 months of 2024", sub: "A 20% rise from the same period in 2023", pct: 70, color: "#f87171" },
+  { figure: "87%", label: "of those deaths were male", sub: "Young men aged 20 to 39 most affected", pct: 87, color: "#fb923c" },
+  { figure: "11.6", label: "suicides per 100,000 people — above the global average of 10.5", sub: "Malawi Police Service and VOA News", pct: 58, color: "#fbbf24" },
+  { figure: "5", label: "psychiatrists for a population of over 20 million", sub: "One public mental health hospital in the entire country", pct: 10, color: "#a78bfa" },
+  { figure: "7.9%", label: "of Malawians reported suicidal behaviour in the past year", sub: "Includes ideation, planning, or attempts", pct: 79, color: "#60a5fa" },
+  { figure: "2×", label: "suicide cases doubled between 2018 and 2022", sub: "From 128 to 292 cases and still rising each year", pct: 100, color: "#f472b6" },
+];
+
+function AnalyticsSection() {
+  const [tab, setTab] = useState<"impact" | "crisis">("impact");
+  const [animated, setAnimated] = useState(false);
+
+  useEffect(() => {
+    setAnimated(false);
+    const t = setTimeout(() => setAnimated(true), 150);
+    return () => clearTimeout(t);
+  }, [tab]);
+
+  return (
+    <section id="analytics" className="max-w-5xl mx-auto px-6 py-16">
+      <div className="text-[10px] font-black text-purple-500 tracking-[.16em] uppercase mb-2">Analytics</div>
+      <h2 className="text-3xl font-black text-white mb-3 tracking-tight">The numbers behind our mission</h2>
+      <p className="text-gray-500 text-sm mb-8 max-w-xl leading-relaxed">
+        Platform impact and documented crisis data. The reality that drives everything we do.
+      </p>
+
+      <div className="flex gap-2 mb-10">
+        <button
+          onClick={() => setTab("impact")}
+          className={`px-5 py-2 rounded-full text-sm font-bold transition-colors ${
+            tab === "impact" ? "bg-purple-700 text-white" : "bg-purple-900/20 text-purple-400 border border-purple-500/20 hover:border-purple-400/40"
+          }`}
+        >Platform Impact</button>
+        <button
+          onClick={() => setTab("crisis")}
+          className={`px-5 py-2 rounded-full text-sm font-bold transition-colors ${
+            tab === "crisis" ? "bg-red-700/80 text-white" : "bg-red-900/10 text-red-400 border border-red-500/20 hover:border-red-400/40"
+          }`}
+        >Crisis Data</button>
+      </div>
+
+      {tab === "impact" && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+          {IMPACT_STATS.map((s) => (
+            <div key={s.value} className="bg-white/[.025] border border-purple-500/10 rounded-2xl p-6 flex flex-col items-center text-center gap-3 hover:border-purple-500/25 transition-colors">
+              <DonutChart pct={s.pct} color={s.color} animated={animated} />
+              <div className="text-4xl font-black" style={{ color: s.color }}>{s.value}</div>
+              <p className="text-xs text-gray-500 leading-snug">{s.label}</p>
+              <span className="text-[9px] uppercase tracking-widest font-black opacity-60" style={{ color: s.color }}>{s.note}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "crisis" && (
+        <div className="mb-8">
+          <div className="text-[10px] font-black text-red-500 tracking-[.16em] uppercase mb-6">The reality in Malawi — documented figures</div>
+          <div className="flex flex-col gap-6">
+            {CRISIS_BARS.map((s, idx) => (
+              <div key={s.figure}>
+                <div className="flex items-start gap-3 sm:gap-4 mb-2">
+                  <span className="text-xl sm:text-2xl font-black w-14 sm:w-16 flex-shrink-0 leading-none" style={{ color: s.color }}>{s.figure}</span>
+                  <div>
+                    <p className="text-sm text-white font-semibold leading-snug">{s.label}</p>
+                    <p className="text-[10px] text-gray-600 mt-0.5">{s.sub}</p>
+                  </div>
+                </div>
+                <div className="h-1.5 bg-white/[.04] rounded-full overflow-hidden ml-0 sm:ml-20">
+                  <div
+                    className="h-full rounded-full transition-all duration-1000 ease-out"
+                    style={{
+                      width: animated ? `${s.pct}%` : "0%",
+                      backgroundColor: s.color,
+                      transitionDelay: `${idx * 80}ms`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[10px] text-gray-700 mt-8">
+            Sources: Malawi Police Service (2024) · Ministry of Health Malawi (2023–24) · VOA News · Pan African Medical Journal · PMC / Health Science Reports
+          </p>
+        </div>
+      )}
+
+      <div className="bg-red-950/30 border border-red-500/25 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className="text-3xl">🆘</div>
+        <div className="flex-1">
+          <div className="font-black text-red-300 text-sm mb-1">If you are in crisis right now</div>
+          <p className="text-xs text-gray-400 leading-relaxed">
+            Zomba Mental Hospital:{" "}
+            <a href="tel:+2651524311" className="text-red-400 font-bold">+265 1 524 311</a>
+            {"  ·  "}
+            St John of God:{" "}
+            <a href="tel:+265992254413" className="text-red-400 font-bold">+265 992 254 413</a>
+          </p>
+        </div>
+        <Link href="/resources" className="px-5 py-2 bg-red-700 hover:bg-red-600 text-white text-xs font-bold rounded-full transition-colors whitespace-nowrap">
+          All resources →
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 // ── Main Page ───────────────────────────────────────────────────────────────
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#09070f] text-[#e8e2f8]">
+      <NavigationBar />
 
-      {/* NAV */}
-      <nav className="bg-[#0f0a1e]/95 border-b border-purple-500/15 px-6 py-4 sticky top-0 z-50 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-purple-700 rounded-full flex items-center justify-center font-black text-white text-base">
-              E
-            </div>
-            <span className="font-extrabold text-lg text-purple-300 tracking-tight">
-              EmpowerBros
-            </span>
-          </div>
-          <div className="hidden sm:flex items-center gap-2">
-            {["Stories", "Reality", "Events", "Team"].map((item) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="px-4 py-2 text-xs font-bold text-purple-400 hover:text-purple-200 tracking-wider uppercase transition-colors"
-              >
-                {item}
-              </a>
-            ))}
-            <Link
-              href="/login"
-              className="px-4 py-2 text-xs font-bold text-purple-300 border border-purple-500/30 rounded-full hover:border-purple-400/60 transition-colors ml-2"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/register"
-              className="px-4 py-2 text-xs font-bold bg-purple-700 hover:bg-purple-600 text-white rounded-full transition-colors"
-            >
-              Join free
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* FLOATING WORDS */}
       <FloatingWords />
 
       {/* HERO */}
@@ -333,7 +415,7 @@ export default function HomePage() {
           Peer-led mental health · Malawi
         </div>
 
-        <h1 className="text-5xl sm:text-6xl font-black leading-[1.08] text-white mb-6 tracking-[-2px]">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-[1.1] text-white mb-6 tracking-tight sm:tracking-[-2px]">
           Better mental health
           <br />
           starts with{" "}
@@ -346,7 +428,7 @@ export default function HomePage() {
           together.
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/register"
             className="px-8 py-3.5 bg-purple-700 hover:bg-purple-600 text-white font-black rounded-full transition-colors text-sm tracking-wide"
@@ -360,91 +442,12 @@ export default function HomePage() {
             Read stories
           </Link>
         </div>
-
-        <div className="inline-flex items-center gap-2 bg-amber-900/20 border border-amber-500/25 rounded-xl px-4 py-2.5 text-[11px] text-amber-400 font-bold tracking-wide">
-         
-        </div>
-      </section>
-
-      {/* PLATFORM STATS */}
-      <section className="max-w-4xl mx-auto px-6 pb-20 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {[
-          { n: "<10", l: "psychiatrists for 19 million people in Malawi" },
-          { n: "80+", l: "youth served in our 2024 Lilongwe pilot" },
-          { n: "<1%", l: "of youth access mental health services" },
-        ].map((s) => (
-          <div
-            key={s.n}
-            className="bg-purple-900/10 border border-purple-500/15 rounded-2xl p-6 text-center"
-          >
-            <div className="text-3xl font-black text-purple-400 mb-1">{s.n}</div>
-            <div className="text-xs text-gray-500 leading-snug">{s.l}</div>
-          </div>
-        ))}
       </section>
 
       <div className="border-t border-purple-500/10" />
 
-      {/* REAL MALAWI STATS, visible to everyone, no login required */}
-      <section id="reality" className="max-w-5xl mx-auto px-6 py-16">
-        <div className="text-[10px] font-black text-red-500 tracking-[.16em] uppercase mb-2">
-          The reality in Malawi
-        </div>
-        <h2 className="text-3xl font-black text-white mb-3 tracking-tight">
-          This is why EmpowerBros exists
-        </h2>
-        <p className="text-gray-500 text-sm mb-2 max-w-xl leading-relaxed">
-          These are not projections. These are documented figures from the Malawi Police Service,
-          the Ministry of Health, and peer-reviewed research. The crisis is real — and it is
-          growing.
-        </p>
-        <p className="text-[11px] text-gray-600 mb-10 max-w-xl">
-          If you or someone you know is struggling, you are not alone.{" "}
-          <a href="#ai" className="text-purple-500 underline">Talk to Empower AI</a> or{" "}
-          <a href="/resources" className="text-purple-500 underline">find support here</a>.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          {MH_STATS.map((s) => (
-            <div
-              key={s.figure}
-              className={`${s.bg} border ${s.border} rounded-2xl p-6`}
-            >
-              <div className={`text-4xl font-black mb-2 ${s.color}`}>{s.figure}</div>
-              <p className="text-sm text-white font-semibold leading-snug mb-2">{s.label}</p>
-              <p className="text-[10px] text-gray-500 leading-relaxed">{s.sub}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Crisis callout */}
-        <div className="bg-red-950/30 border border-red-500/25 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="text-3xl">🆘</div>
-          <div className="flex-1">
-            <div className="font-black text-red-300 text-sm mb-1">
-              If you are in crisis right now
-            </div>
-            <p className="text-xs text-gray-400 leading-relaxed">
-              Zomba Mental Hospital crisis line:{" "}
-              <a href="tel:+2651524311" className="text-red-400 font-bold">+265 1 524 311</a>
-              {"  ·  "}
-              St John of God:{" "}
-              <a href="tel:+265992254413" className="text-red-400 font-bold">+265 992 254 413</a>
-            </p>
-          </div>
-          <Link
-            href="/resources"
-            className="px-5 py-2 bg-red-700 hover:bg-red-600 text-white text-xs font-bold rounded-full transition-colors whitespace-nowrap"
-          >
-            All resources →
-          </Link>
-        </div>
-
-        <p className="text-[10px] text-gray-700 mt-4">
-          Sources: Malawi Police Service (2024) · Ministry of Health Malawi (2023–24) ·
-          VOA News · Pan African Medical Journal · PMC / Health Science Reports
-        </p>
-      </section>
+      {/* ANALYTICS (merged stats) */}
+      <AnalyticsSection />
 
       <div className="border-t border-purple-500/10" />
 
@@ -457,28 +460,28 @@ export default function HomePage() {
           Voices from the community
         </h2>
         <p className="text-gray-500 text-sm mb-10 max-w-lg leading-relaxed">
-          Real stories from young people across Malawi  shared to break stigma
+          Real stories from young people across Malawi — shared to break stigma
           and build solidarity.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {STORIES.map((s) => (
-            <div
-              key={s.title}
-              className="bg-white/[.03] border border-purple-500/12 rounded-2xl p-6 hover:border-purple-500/30 transition-colors group cursor-pointer"
-            >
-              <div className="text-[9px] font-black text-purple-500 tracking-widest uppercase mb-3">
-                {s.tag}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          {STORIES.map((s, i) => (
+            <div key={s.title} className="relative">
+              {/* Thought bubble body */}
+              <div className="bg-purple-900/15 border border-purple-500/15 rounded-[28px] p-6 hover:bg-purple-900/25 hover:border-purple-500/30 transition-all cursor-pointer group shadow-lg shadow-purple-950/20">
+                <div className="text-[9px] font-black text-purple-500 tracking-widest uppercase mb-3">{s.tag}</div>
+                <h3 className="font-bold text-[#e8e2f8] text-sm leading-snug mb-3 group-hover:text-purple-300 transition-colors">{s.title}</h3>
+                <p className="text-xs text-gray-500 leading-relaxed line-clamp-3 mb-4">{s.excerpt}</p>
+                <div className="text-[10px] text-gray-600 flex gap-2">
+                  <span className="text-purple-600">●</span>
+                  {s.author} · {s.location}
+                </div>
               </div>
-              <h3 className="font-bold text-[#e8e2f8] text-sm leading-snug mb-3 group-hover:text-purple-300 transition-colors">
-                {s.title}
-              </h3>
-              <p className="text-xs text-gray-500 leading-relaxed line-clamp-3 mb-4">
-                {s.excerpt}
-              </p>
-              <div className="text-[10px] text-gray-600 flex gap-2">
-                <span className="text-purple-600">●</span>
-                {s.author} · {s.location}
+              {/* Thought trail — alternates left/right */}
+              <div className={`flex items-end gap-1.5 mt-1.5 ${i % 2 === 0 ? "pl-10" : "justify-end pr-10"}`}>
+                <div className="w-4 h-4 rounded-full bg-purple-900/20 border border-purple-500/15" />
+                <div className="w-2.5 h-2.5 rounded-full bg-purple-900/15 border border-purple-500/10" />
+                <div className="w-1.5 h-1.5 rounded-full bg-purple-900/10" />
               </div>
             </div>
           ))}
@@ -523,7 +526,9 @@ export default function HomePage() {
                 </span>
               </div>
               <div>
-                <h3 className="font-bold text-[#e8e2f8] text-sm mb-1">{e.title}</h3>
+                <h3 className="font-bold text-[#e8e2f8] text-sm mb-1">
+                  {e.title}
+                </h3>
                 <p className="text-xs text-gray-500">{e.detail}</p>
               </div>
             </div>
@@ -575,47 +580,84 @@ export default function HomePage() {
           support they wished they'd had growing up.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {TEAM.map((member) => (
-            <div
-              key={member.name}
-              className="bg-white/[.03] border border-purple-500/12 rounded-2xl p-6 text-center hover:border-purple-500/30 transition-colors"
-            >
-              <div className="w-20 h-20 rounded-full bg-purple-900/60 border-2 border-purple-500/30 flex items-center justify-center text-2xl font-black text-purple-300 mx-auto mb-4">
-                {member.initials}
+            <div key={member.name} className="group relative">
+              {/* Glow layer */}
+              <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${member.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-xl`} />
+
+              <div className="relative bg-[#0d0818] border border-purple-500/15 rounded-2xl p-7 text-center flex flex-col items-center group-hover:border-purple-500/40 group-hover:-translate-y-1 group-hover:shadow-2xl group-hover:shadow-purple-950/60 transition-all duration-300">
+
+                {/* Avatar ring */}
+                <div className={`p-[2px] rounded-full bg-gradient-to-br ${member.gradient} mb-5 shadow-lg`}>
+                  <div className="w-20 h-20 rounded-full bg-[#09070f] flex items-center justify-center text-2xl font-black text-white">
+                    {member.initials}
+                  </div>
+                </div>
+
+                {/* Name */}
+                <h3 className="font-bold text-white text-base mb-2 leading-tight">{member.name}</h3>
+
+                {/* Role badge */}
+                <div className="inline-flex items-center gap-1.5 bg-purple-950/60 border border-purple-500/20 rounded-full px-3 py-1 mb-4">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0" />
+                  <span className="text-[9px] font-black text-purple-400 uppercase tracking-[.12em]">{member.role}</span>
+                </div>
+
+                {/* Bio */}
+                <p className="text-xs text-gray-500 leading-relaxed mb-5 flex-1">{member.bio}</p>
+
+                {/* Portfolio link */}
+                {member.link ? (
+                  <a
+                    href={member.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[11px] font-bold text-purple-300 border border-purple-500/25 hover:border-purple-400/60 hover:bg-purple-900/20 hover:text-purple-200 rounded-full px-4 py-2 transition-all duration-200"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                      <polyline points="15 3 21 3 21 9"/>
+                      <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                    View profile
+                  </a>
+                ) : (
+                  <div className="inline-flex items-center gap-1.5 text-[11px] text-gray-700 px-4 py-2">
+                    <span className="w-1 h-1 rounded-full bg-gray-700" />
+                    EmpowerBros Team
+                  </div>
+                )}
               </div>
-              <h3 className="font-bold text-white text-base mb-1">{member.name}</h3>
-              <div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-3">
-                {member.role}
-              </div>
-              <p className="text-xs text-gray-500 leading-relaxed mb-3">{member.bio}</p>
-              {member.link && (
-                <a
-                  href={member.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[10px] text-purple-400 hover:text-purple-300 font-bold underline"
-                >
-                  View portfolio →
-                </a>
-              )}
             </div>
           ))}
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-purple-500/10 py-8 px-6 text-center">
-        <div className="text-xs text-gray-600 mb-2">
-          © {new Date().getFullYear()} EmpowerBros · Founded by Christopher
-          Chisi · Lilongwe, Malawi
-        </div>
-        <div className="text-[11px] text-purple-700">
-          If you are in crisis, please{" "}
-          <Link href="/resources" className="text-purple-500 underline">
-            reach out for help
-          </Link>{" "}
-          — you are not alone.
+      <footer className="border-t border-purple-500/10 py-10 px-6 text-center">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+            <div className="text-xs text-gray-600">
+              © {new Date().getFullYear()} EmpowerBros · Founded by Christopher Chisi · Lilongwe, Malawi
+            </div>
+            <a
+              href="https://github.com/kwawachi/empowerbros"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-[11px] text-gray-600 hover:text-purple-400 border border-purple-500/10 hover:border-purple-500/30 rounded-full px-4 py-1.5 transition-all"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.936.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+              </svg>
+              kwawachi/empowerbros
+            </a>
+          </div>
+          <div className="text-[11px] text-purple-700">
+            If you are in crisis, please{" "}
+            <Link href="/resources" className="text-purple-500 underline">reach out for help</Link>
+            {" "}— you are not alone.
+          </div>
         </div>
       </footer>
     </main>

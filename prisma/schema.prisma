@@ -1,26 +1,58 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  password      String
+  stories       Story[]
+  passwordResets PasswordReset[]
+  createdAt     DateTime @default(now())
+}
+
+model PasswordReset {
   id        String   @id @default(cuid())
-  name      String?
-  email     String   @unique
-  password  String
-  stories   Story[]
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 }
 
 model Story {
   id        String   @id @default(cuid())
   title     String
+  excerpt   String
   content   String
+  tag       String
+  author    String
+  location  String
+  status    String @default("PENDING")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model AiChatLog {
+  id        String   @id @default(cuid())
+  userEmail String?
+  message   String
+  reply     String
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
   createdAt DateTime @default(now())
 }

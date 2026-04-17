@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -18,20 +17,27 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
 
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Authentication failed.");
+      } else {
+        router.push("/dashboard");
+        router.refresh();
+      }
+    } catch (err) {
+      console.error("Login error:", err);
+      setError("An error occurred during login.");
+    }
 
     setLoading(false);
-
-    if (res?.error) {
-      setError("Invalid email or password. Please try again.");
-    } else {
-      router.push("/");
-      router.refresh();
-    }
   }
 
   return (
@@ -99,10 +105,16 @@ export default function LoginPage() {
             </button>
           </form>
 
+          <p className="text-xs text-gray-600 text-center mt-3">
+            <Link href="/forgot-password" className="text-purple-400 hover:text-purple-300 font-bold">
+              Forgot your password?
+            </Link>
+          </p>
+
           <p className="text-xs text-gray-600 text-center mt-5">
             Don&apos;t have an account?{" "}
             <Link href="/register" className="text-purple-400 hover:text-purple-300 font-bold">
-              Join free
+              Sign Up
             </Link>
           </p>
         </div>

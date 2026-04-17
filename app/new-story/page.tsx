@@ -25,7 +25,10 @@ export default function NewStoryPage() {
     const data = await res.json();
     setLoading(false);
 
-    if (!res.ok) {
+    if (res.status === 401) {
+      // User not authenticated — redirect to login
+      router.push("/login?callbackUrl=/new-story");
+    } else if (!res.ok) {
       setError(data.error || "Could not save your story. Please try again.");
     } else {
       router.push("/dashboard");

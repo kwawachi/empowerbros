@@ -124,3 +124,27 @@ export async function sendAiChatAlert(chat: {
     `,
   });
 }
+
+// ── Password reset email ────────────────────────────────────────────────────
+export async function sendPasswordResetEmail(data: {
+  email: string;
+  resetLink: string;
+  userName?: string;
+}) {
+  await resend.emails.send({
+    from: FROM,
+    to: data.email,
+    subject: "Reset your EmpowerBros password",
+    html: `
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;background:#09070f;color:#e8e2f8;padding:32px;border-radius:16px;">
+        <div style="background:#4c1d95;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:white;margin-bottom:24px;">E</div>
+        <h2 style="color:#c4b5fd;margin:0 0 8px;">Reset your password</h2>
+        <p style="color:#9ca3af;font-size:13px;margin:0 0 24px;">Hi ${data.userName || "there"},</p>
+        <p style="color:#9ca3af;font-size:13px;margin:0 0 24px;">We received a request to reset your EmpowerBros password. Click the link below to create a new password.</p>
+        <a href="${data.resetLink}" style="display:inline-block;background:#6d28d9;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:700;margin:24px 0;">Reset Password</a>
+        <p style="color:#9ca3af;font-size:11px;margin:24px 0 0;">This link expires in 1 hour. If you did not request a password reset, you can safely ignore this email.</p>
+        <p style="color:#6b21a8;font-size:11px;margin-top:24px;">EmpowerBros · Lilongwe, Malawi</p>
+      </div>
+    `,
+  });
+}
