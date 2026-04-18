@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     await sendPasswordResetEmail({
       email,
       resetLink,
-      userName: user.name,
+      userName: user.name ?? undefined,
     });
 
     return NextResponse.json({

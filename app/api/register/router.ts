@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Notify team
-    await sendNewUserEmail({ name: user.name, email: user.email });
+    await sendNewUserEmail({ name: user.name ?? user.email, email: user.email });
 
     return NextResponse.json(
       { message: "Account created successfully." },

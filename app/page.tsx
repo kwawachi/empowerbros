@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import NavigationBar from "@/components/ui/navigation-bar";
 
 const FLOATING_WORDS = [
@@ -218,18 +219,21 @@ const STORIES = [
 
 const EVENTS = [
   {
+    id: "peer-support-may",
     day: "12",
     month: "May",
     title: "Peer Support Circle — Lilongwe North Secondary",
     detail: "Weekly mental health discussion group · Open to ages 15–24 · Free",
   },
   {
+    id: "football-day",
     day: "19",
     month: "May",
     title: "Mental Health Awareness Football Day",
     detail: "Sports + open conversations · Kamuzu Stadium, Lilongwe · Free",
   },
   {
+    id: "counsellor-training",
     day: "3",
     month: "Jun",
     title: "Peer Counsellor Training — Cohort 3",
@@ -240,6 +244,7 @@ const EVENTS = [
 const TEAM = [
   {
     initials: "CC",
+    photo: "/team/christopher.png",
     name: "Christopher Chisi",
     role: "Founder & Director",
     bio: "Graduate student in applied data science. USAID Youth Well-Being Prize finalist. Building EmpowerBros to close the mental health gap for Malawian youth.",
@@ -248,6 +253,7 @@ const TEAM = [
   },
   {
     initials: "GS",
+    photo: "/team/george.png",
     name: "George Sichinga",
     role: "Co-Founder",
     bio: "MSc Applied Data Science candidate at LUANAR. Agricultural economist, HPC researcher, and R & Python facilitator bringing data-driven thinking to community mental health.",
@@ -256,10 +262,11 @@ const TEAM = [
   },
   {
     initials: "LM",
+    photo: null,
     name: "Lauryn Mposi",
     role: "Planning & Events Officer",
     bio: "BSc Development Economics graduate translating economic insight into community impact — designing and coordinating EmpowerBros events and programmes across Malawi.",
-    link: null,
+    link: "https://www.linkedin.com/in/lauryn-mposi-a751511a2/",
     gradient: "from-violet-500 to-purple-800",
   },
 ];
@@ -400,10 +407,104 @@ function AnalyticsSection() {
   );
 }
 
+// ── Event Registration Modal ─────────────────────────────────────────────────
+function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () => void }) {
+  const [form, setForm] = useState({ name: "", surname: "", age: "", contact: "", event: eventTitle, sponsorship: false });
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/event-register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) { const d = await res.json(); setError(d.error || "Failed. Try again."); }
+      else setDone(true);
+    } catch { setError("Network error. Please try again."); }
+    finally { setLoading(false); }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="w-full max-w-md bg-[#0f0a1e] border border-purple-500/20 rounded-2xl p-7 shadow-2xl shadow-purple-950/60">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <div className="text-[10px] font-black text-purple-500 tracking-[.16em] uppercase mb-1">Register interest</div>
+            <h3 className="font-black text-white text-base leading-tight">Join the event</h3>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-white hover:bg-white/5 rounded-full transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        {done ? (
+          <div className="text-center py-6">
+            <div className="w-12 h-12 bg-purple-700/30 border border-purple-500/30 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">✦</div>
+            <p className="font-bold text-white mb-1">You are registered!</p>
+            <p className="text-xs text-gray-500 mb-5">We will reach out with details closer to the event.</p>
+            <button onClick={onClose} className="px-6 py-2.5 bg-purple-700 hover:bg-purple-600 text-white font-bold text-sm rounded-full transition-colors">Close</button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">First name</label>
+                <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="First name" className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white placeholder-purple-500/30 outline-none focus:border-purple-400/50 transition-colors" />
+              </div>
+              <div>
+                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">Surname</label>
+                <input required value={form.surname} onChange={(e) => setForm({ ...form, surname: e.target.value })} placeholder="Surname" className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white placeholder-purple-500/30 outline-none focus:border-purple-400/50 transition-colors" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">Age</label>
+                <input type="number" min="10" max="99" value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value })} placeholder="Your age" className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white placeholder-purple-500/30 outline-none focus:border-purple-400/50 transition-colors" />
+              </div>
+              <div>
+                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">Contact</label>
+                <input required value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="Phone or email" className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white placeholder-purple-500/30 outline-none focus:border-purple-400/50 transition-colors" />
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">Event</label>
+              <select value={form.event} onChange={(e) => setForm({ ...form, event: e.target.value, sponsorship: false })} className="w-full bg-[#0f0a1e] border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-purple-400/50 transition-colors">
+                {EVENTS.map((ev) => <option key={ev.id} value={ev.title}>{ev.title}</option>)}
+                <option value="Sponsorship">Interested in Sponsorship</option>
+              </select>
+            </div>
+            <label className="flex items-center gap-3 cursor-pointer group">
+              <div className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 transition-colors ${form.sponsorship ? "bg-purple-600 border-purple-500" : "border-purple-500/30 bg-white/5"}`} onClick={() => setForm({ ...form, sponsorship: !form.sponsorship, event: !form.sponsorship ? "Sponsorship" : EVENTS[0].title })}>
+                {form.sponsorship && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>}
+              </div>
+              <span className="text-xs text-gray-400 group-hover:text-gray-300 transition-colors">I am interested in sponsoring EmpowerBros</span>
+            </label>
+            {error && <p className="text-xs text-red-400 bg-red-950/30 border border-red-500/20 rounded-xl px-3 py-2.5">{error}</p>}
+            <button type="submit" disabled={loading} className="w-full py-3 bg-purple-700 hover:bg-purple-600 text-white font-black text-sm rounded-full transition-colors disabled:opacity-40 mt-1">
+              {loading ? "Submitting…" : "Register interest"}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Main Page ───────────────────────────────────────────────────────────────
 export default function HomePage() {
+  const [activeEvent, setActiveEvent] = useState<string | null>(null);
+
   return (
     <main className="min-h-screen bg-[#09070f] text-[#e8e2f8]">
+      {activeEvent !== null && (
+        <EventModal eventTitle={activeEvent} onClose={() => setActiveEvent(null)} />
+      )}
       <NavigationBar />
 
       <FloatingWords />
@@ -512,27 +613,47 @@ export default function HomePage() {
         </p>
 
         <div className="flex flex-col gap-4">
-          {EVENTS.map((e) => (
-            <div
-              key={e.title}
-              className="flex gap-5 bg-white/[.03] border border-purple-500/12 rounded-2xl p-5 hover:border-purple-500/30 transition-colors"
-            >
-              <div className="min-w-[52px] bg-purple-700 rounded-xl flex flex-col items-center justify-center p-2 text-center">
-                <span className="text-xl font-black text-white leading-none">
-                  {e.day}
-                </span>
-                <span className="text-[9px] font-bold text-purple-200 uppercase tracking-wider">
-                  {e.month}
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-[#e8e2f8] text-sm mb-1">
-                  {e.title}
-                </h3>
-                <p className="text-xs text-gray-500">{e.detail}</p>
-              </div>
+          {EVENTS.length === 0 ? (
+            <div className="bg-white/[.02] border border-purple-500/10 rounded-2xl p-10 text-center">
+              <div className="w-12 h-12 bg-purple-950/50 border border-purple-500/15 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">📅</div>
+              <p className="font-bold text-white/60 text-sm mb-1">No events this month</p>
+              <p className="text-xs text-gray-600">Be on the lookout for future events — follow us on social media to stay updated.</p>
             </div>
-          ))}
+          ) : (
+            EVENTS.map((e) => (
+              <div
+                key={e.title}
+                className="flex gap-5 bg-white/[.03] border border-purple-500/12 rounded-2xl p-5 hover:border-purple-500/30 transition-colors group"
+              >
+                <div className="min-w-[52px] bg-purple-700 rounded-xl flex flex-col items-center justify-center p-2 text-center flex-shrink-0">
+                  <span className="text-xl font-black text-white leading-none">{e.day}</span>
+                  <span className="text-[9px] font-bold text-purple-200 uppercase tracking-wider">{e.month}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-[#e8e2f8] text-sm mb-1">{e.title}</h3>
+                  <p className="text-xs text-gray-500">{e.detail}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveEvent(e.title)}
+                  className="flex-shrink-0 self-center flex items-center gap-1.5 text-[11px] font-bold text-purple-300 border border-purple-500/25 hover:border-purple-400/60 hover:bg-purple-900/20 rounded-full px-4 py-2 transition-all duration-200"
+                >
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  Interested
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={() => setActiveEvent("Sponsorship")}
+            className="inline-flex items-center gap-2 text-xs text-purple-500 hover:text-purple-300 border border-purple-500/15 hover:border-purple-500/40 rounded-full px-5 py-2.5 transition-all"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Interested in sponsoring EmpowerBros?
+          </button>
         </div>
       </section>
 
@@ -590,9 +711,19 @@ export default function HomePage() {
 
                 {/* Avatar ring */}
                 <div className={`p-[2px] rounded-full bg-gradient-to-br ${member.gradient} mb-5 shadow-lg`}>
-                  <div className="w-20 h-20 rounded-full bg-[#09070f] flex items-center justify-center text-2xl font-black text-white">
-                    {member.initials}
-                  </div>
+                  {member.photo ? (
+                    <Image
+                      src={member.photo}
+                      alt={member.name}
+                      width={80}
+                      height={80}
+                      className="w-20 h-20 rounded-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-[#09070f] flex items-center justify-center text-2xl font-black text-white">
+                      {member.initials}
+                    </div>
+                  )}
                 </div>
 
                 {/* Name */}
@@ -607,7 +738,7 @@ export default function HomePage() {
                 {/* Bio */}
                 <p className="text-xs text-gray-500 leading-relaxed mb-5 flex-1">{member.bio}</p>
 
-                {/* Portfolio link */}
+                {/* Profile link */}
                 {member.link ? (
                   <a
                     href={member.link}
@@ -615,12 +746,12 @@ export default function HomePage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-[11px] font-bold text-purple-300 border border-purple-500/25 hover:border-purple-400/60 hover:bg-purple-900/20 hover:text-purple-200 rounded-full px-4 py-2 transition-all duration-200"
                   >
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                      <polyline points="15 3 21 3 21 9"/>
-                      <line x1="10" y1="14" x2="21" y2="3"/>
-                    </svg>
-                    View profile
+                    {member.link.includes("linkedin") ? (
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                    ) : (
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    )}
+                    {member.link.includes("linkedin") ? "LinkedIn" : "View profile"}
                   </a>
                 ) : (
                   <div className="inline-flex items-center gap-1.5 text-[11px] text-gray-700 px-4 py-2">
@@ -635,27 +766,39 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-purple-500/10 py-10 px-6 text-center">
+      <footer className="border-t border-purple-500/10 py-12 px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
-            <div className="text-xs text-gray-600">
-              © {new Date().getFullYear()} EmpowerBros · Founded by Christopher Chisi · Lilongwe, Malawi
-            </div>
-            <a
-              href="https://github.com/kwawachi/empowerbros"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[11px] text-gray-600 hover:text-purple-400 border border-purple-500/10 hover:border-purple-500/30 rounded-full px-4 py-1.5 transition-all"
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.936.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
-              </svg>
-              kwawachi/empowerbros
+          {/* Social media row */}
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <a href="https://www.facebook.com/search/top?q=empowerbros" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-purple-500/15 text-gray-600 hover:text-[#1877f2] hover:border-[#1877f2]/40 hover:bg-[#1877f2]/5 transition-all duration-200">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+            <a href="https://instagram.com/EmpowerBros_" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-purple-500/15 text-gray-600 hover:text-[#e1306c] hover:border-[#e1306c]/40 hover:bg-[#e1306c]/5 transition-all duration-200">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="mailto:empowerbrosmw@gmail.com" aria-label="Email"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-purple-500/15 text-gray-600 hover:text-purple-400 hover:border-purple-400/40 hover:bg-purple-900/10 transition-all duration-200">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </a>
+            <a href="https://github.com/kwawachi/empowerbros" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-purple-500/15 text-gray-600 hover:text-white hover:border-white/20 hover:bg-white/5 transition-all duration-200">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.936.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
             </a>
           </div>
-          <div className="text-[11px] text-purple-700">
-            If you are in crisis, please{" "}
-            <Link href="/resources" className="text-purple-500 underline">reach out for help</Link>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-5">
+            <div className="text-xs text-gray-700">
+              © {new Date().getFullYear()} EmpowerBros · Founded by Christopher Chisi · Lilongwe, Malawi
+            </div>
+            <div className="flex items-center gap-4 text-[11px] text-gray-700">
+              <a href="mailto:empowerbrosmw@gmail.com" className="hover:text-purple-400 transition-colors">empowerbrosmw@gmail.com</a>
+            </div>
+          </div>
+          <div className="text-[11px] text-purple-800 text-center">
+            If you are in crisis, please call{" "}
+            <a href="tel:+2651524311" className="text-purple-600 hover:text-purple-400 transition-colors">+265 1 524 311</a>
             {" "}— you are not alone.
           </div>
         </div>

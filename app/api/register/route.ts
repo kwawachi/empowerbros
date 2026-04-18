@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Notify team (non-blocking)
-    sendNewUserEmail({ name: user.name, email: user.email }).catch((err) => {
+    sendNewUserEmail({ name: user.name ?? user.email, email: user.email }).catch((err) => {
       console.error("[email] Failed to send new user email:", err);
     });
 

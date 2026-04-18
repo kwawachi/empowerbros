@@ -30,3 +30,4 @@ yarn-error.log*
 
 # claude code (local AI assistant memory — not needed in repo)
 .claude/
+.env*.local
