@@ -237,7 +237,7 @@ const TEAM = [
     photo: "/team/lauryn.jpg",
     name: "Lauryn Mposi",
     role: "Planning & Events Officer",
-    bio: "BSc Development Economics graduate translating economic insight into community impact — designing and coordinating EmpowerBros events and programmes across Malawi.",
+    bio: "BSc Development Economics graduate translating economic insight into community impact. She designs and coordinates EmpowerBros events and programmes across Malawi.",
     link: "https://www.linkedin.com/in/lauryn-mposi-a751511a2/",
     gradient: "from-violet-500 to-purple-800",
   },
@@ -275,7 +275,7 @@ const IMPACT_STATS = [
 const CRISIS_BARS = [
   { figure: "281", label: "suicide deaths in the first 6 months of 2024", sub: "A 20% rise from the same period in 2023", pct: 70, color: "#f87171" },
   { figure: "87%", label: "of those deaths were male", sub: "Young men aged 20 to 39 most affected", pct: 87, color: "#fb923c" },
-  { figure: "11.6", label: "suicides per 100,000 people — above the global average of 10.5", sub: "Malawi Police Service and VOA News", pct: 58, color: "#fbbf24" },
+  { figure: "11.6", label: "suicides per 100,000 people, above the global average of 10.5", sub: "Malawi Police Service and VOA News", pct: 58, color: "#fbbf24" },
   { figure: "5", label: "psychiatrists for a population of over 20 million", sub: "One public mental health hospital in the entire country", pct: 10, color: "#a78bfa" },
   { figure: "7.9%", label: "of Malawians reported suicidal behaviour in the past year", sub: "Includes ideation, planning, or attempts", pct: 79, color: "#60a5fa" },
   { figure: "2×", label: "suicide cases doubled between 2018 and 2022", sub: "From 128 to 292 cases and still rising each year", pct: 100, color: "#f472b6" },
@@ -329,7 +329,7 @@ function AnalyticsSection() {
 
       {tab === "crisis" && (
         <div className="mb-8">
-          <div className="text-[10px] font-black text-red-500 tracking-[.16em] uppercase mb-6">The reality in Malawi — documented figures</div>
+          <div className="text-[10px] font-black text-red-500 tracking-[.16em] uppercase mb-6">The reality in Malawi: documented figures</div>
           <div className="flex flex-col gap-6">
             {CRISIS_BARS.map((s, idx) => (
               <div key={s.figure}>
@@ -439,7 +439,7 @@ export default function HomePage() {
           Join us in person
         </h2>
         <p className="text-gray-500 text-sm mb-10 max-w-lg leading-relaxed">
-          From peer circles to sports days — find an event near you.
+          From peer circles to sports days. Find an event near you.
         </p>
 
         <div className="flex flex-col gap-4">
@@ -447,7 +447,7 @@ export default function HomePage() {
             <div className="bg-white/[.02] border border-purple-500/10 rounded-2xl p-10 text-center">
               <div className="w-12 h-12 bg-purple-950/50 border border-purple-500/15 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">📅</div>
               <p className="font-bold text-white/60 text-sm mb-1">No events this month</p>
-              <p className="text-xs text-gray-600">Be on the lookout for future events — follow us on social media to stay updated.</p>
+              <p className="text-xs text-gray-600">Be on the lookout for future events. Follow us on social media to stay updated.</p>
             </div>
           ) : (
             EVENTS.map((e) => (
@@ -486,7 +486,7 @@ export default function HomePage() {
             full potential."
           </p>
           <cite className="text-[10px] text-purple-500 uppercase tracking-[.16em] font-black not-italic">
-            — Christopher Chisi, Founder · EmpowerBros
+            Christopher Chisi, Founder · EmpowerBros
           </cite>
         </blockquote>
       </section>
@@ -500,8 +500,8 @@ export default function HomePage() {
           Talk to Empower AI
         </h2>
         <p className="text-gray-500 text-sm mb-8 max-w-lg leading-relaxed">
-          A safe, confidential space to share what's on your mind — powered by
-          AI, guided by compassion.
+          A safe, confidential space to share what's on your mind. Powered by
+          AI and guided by compassion.
         </p>
         <AiChat />
       </section>
@@ -615,7 +615,7 @@ export default function HomePage() {
           <div className="text-[11px] text-purple-800 text-center">
             If you are in crisis, please call{" "}
             <a href="tel:+2651524311" className="text-purple-600 hover:text-purple-400 transition-colors">+265 1 524 311</a>
-            {" "}— you are not alone.
+            {" "}You are not alone.
           </div>
         </div>
       </footer>

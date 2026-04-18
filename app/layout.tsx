@@ -5,7 +5,7 @@ import { SessionProvider } from "next-auth/react";
 
 export const metadata: Metadata = {
   title: "EmpowerBros Stories",
-  description: "Bros supporting bros — a safe peer support community",
+  description: "Bros supporting bros. A safe peer support community.",
 };
 
 export default function RootLayout({
