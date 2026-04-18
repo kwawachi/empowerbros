@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import SignOutButton from "@/components/SignOutButton";
 import AiChat from "@/components/AiChat";
+import EventsSection from "@/components/EventsSection";
 
 // Events data
 const EVENTS = [
@@ -151,31 +152,7 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* Events Section */}
-        <section className="mb-16">
-          <h2 className="text-white font-bold text-2xl mb-6">Upcoming Events</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {EVENTS.map((event, i) => (
-              <div
-                key={i}
-                className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-6 hover:border-purple-400/40 transition-colors group cursor-pointer"
-              >
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="bg-purple-700 group-hover:bg-purple-600 rounded-xl px-4 py-2 transition-colors">
-                    <div className="text-white font-black text-2xl">{event.day}</div>
-                    <div className="text-purple-300 text-xs font-bold uppercase tracking-wider">
-                      {event.month}
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-white font-bold text-base mb-1">{event.title}</h3>
-                    <p className="text-purple-400 text-sm">{event.detail}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <EventsSection events={EVENTS} />
 
         {/* Stories Feed - All Community Stories */}
         <section>
