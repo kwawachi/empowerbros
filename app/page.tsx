@@ -186,25 +186,32 @@ function AiChat() {
 // ── Data ────────────────────────────────────────────────────────────────────
 const EVENTS = [
   {
-    id: "peer-support-may",
-    day: "12",
+    id: "peer-support-mitundu",
+    day: "1",
     month: "May",
-    title: "Peer Support Circle — Lilongwe North Secondary",
-    detail: "Weekly mental health discussion group · Open to ages 15–24 · Free",
+    title: "Peer Support Circle",
+    detail: "Mitundu Secondary School",
   },
   {
-    id: "football-day",
+    id: "sports-mental-health",
+    day: "14",
+    month: "May",
+    title: "Sports for Mental Health",
+    detail: "Bunda Primary Ground",
+  },
+  {
+    id: "awareness-month-recap",
     day: "19",
     month: "May",
-    title: "Mental Health Awareness Football Day",
-    detail: "Sports + open conversations · Kamuzu Stadium, Lilongwe · Free",
+    title: "Mental Health Awareness Month Recap",
+    detail: "LUANAR, Bunda Campus",
   },
   {
-    id: "counsellor-training",
-    day: "3",
-    month: "Jun",
-    title: "Peer Counsellor Training — Cohort 3",
-    detail: "5-day training for aspiring peer educators · Applications open now",
+    id: "counsellor-applications",
+    day: "31",
+    month: "May",
+    title: "Opening Applications for Peer Counsellor Training",
+    detail: "Be on the lookout!",
   },
 ];
 
