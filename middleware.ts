@@ -28,8 +28,10 @@ export function middleware(req: NextRequest) {
   );
 
   if (isProtected) {
-    // Check for NextAuth session cookie
-    const sessionCookie = req.cookies.get("next-auth.session-token") ||
+    // Check for NextAuth v5 session cookie (authjs.*) or legacy (next-auth.*)
+    const sessionCookie = req.cookies.get("authjs.session-token") ||
+                         req.cookies.get("__Secure-authjs.session-token") ||
+                         req.cookies.get("next-auth.session-token") ||
                          req.cookies.get("__Secure-next-auth.session-token");
 
     if (!sessionCookie) {
