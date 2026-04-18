@@ -16,7 +16,6 @@ export function middleware(req: NextRequest) {
 
   // Routes requiring authentication
   const protectedRoutes = [
-    "/",
     "/dashboard",
     "/stories/new",
     "/new-story",
@@ -48,7 +47,6 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     // Protect these routes — redirect to /login if not signed in
-    "/",
     "/dashboard/:path*",
     "/stories/:path*",
     "/new-story/:path*",

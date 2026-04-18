@@ -1,10 +1,11 @@
 // app/page.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import NavigationBar from "@/components/ui/navigation-bar";
+import EventsSection from "@/components/EventsSection";
 
 const FLOATING_WORDS = [
   "Mental Health", "Peer Support", "Malawi", "Breaking Stigma",
@@ -38,59 +39,12 @@ function FloatingWords() {
   );
 }
 
-// ── AI Chat Widget ──────────────────────────────────────────────────────────
-type Message = { role: "bot" | "user"; text: string };
-
-const WELCOME: Message = {
-  role: "bot",
-  text: "Hi there. I am here to listen and support you. What is on your mind today?",
-};
-
-function AiChat() {
-  const [messages, setMessages] = useState<Message[]>([WELCOME]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  async function send() {
-    const text = input.trim();
-    if (!text || loading) return;
-    setInput("");
-    const next: Message[] = [...messages, { role: "user", text }];
-    setMessages(next);
-    setLoading(true);
-
-    try {
-      const res = await fetch("/api/ai-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: next
-            .filter((m) => m.role !== "bot" || m !== WELCOME)
-            .map((m) => ({
-              role: m.role === "user" ? "user" : "assistant",
-              content: m.text,
-            })),
-        }),
-      });
-      const data = await res.json();
-      setMessages((prev) => [...prev, { role: "bot", text: data.reply }]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: "bot", text: "Something went wrong. Please try again." },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  }
+// ── AI Chat Teaser (homepage — requires sign-in to interact) ─────────────────
+function AiChatTeaser() {
+  const [showGate, setShowGate] = useState(false);
 
   return (
-    <div className="bg-[#0f0a1e] border border-purple-500/20 rounded-2xl overflow-hidden shadow-2xl shadow-purple-950/50 flex flex-col h-[460px] sm:h-[520px]">
+    <div className="bg-[#0f0a1e] border border-purple-500/20 rounded-2xl overflow-hidden shadow-2xl shadow-purple-950/50 flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 px-5 py-4 border-b border-purple-500/15 bg-purple-950/40">
         <div className="relative">
@@ -114,59 +68,52 @@ function AiChat() {
         </p>
       </div>
 
-      {/* Messages */}
-      <div className="flex flex-col gap-3 flex-1 overflow-y-auto px-5 py-4 bg-[#09070f]/50">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex gap-2.5 ${m.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
-            {m.role === "bot" && (
-              <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-purple-800 rounded-lg flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">
-                ✦
-              </div>
-            )}
-            <div
-              className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed max-w-[80%] ${
-                m.role === "bot"
-                  ? "bg-purple-900/40 border border-purple-500/20 text-purple-100 rounded-tl-sm"
-                  : "bg-purple-700/40 border border-purple-400/20 text-white rounded-tr-sm"
-              }`}
-            >
-              {m.text}
-            </div>
+      {/* Preview message */}
+      <div className="px-5 py-5 bg-[#09070f]/50">
+        <div className="flex gap-2.5">
+          <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-purple-800 rounded-lg flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">✦</div>
+          <div className="rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm leading-relaxed bg-purple-900/40 border border-purple-500/20 text-purple-100">
+            Hi there. I am here to listen and support you. What is on your mind today?
           </div>
-        ))}
-        {loading && (
-          <div className="flex gap-2.5">
-            <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-purple-800 rounded-lg flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">✦</div>
-            <div className="bg-purple-900/40 border border-purple-500/20 text-purple-300 rounded-2xl rounded-tl-sm px-4 py-3 text-sm flex items-center gap-1">
-              <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-              <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-              <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
-            </div>
-          </div>
-        )}
-        <div ref={endRef} />
+        </div>
       </div>
 
-      {/* Input */}
-      <div className="flex gap-2 px-4 py-3 border-t border-purple-500/15 bg-purple-950/20">
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && send()}
-          placeholder="Share what is on your mind…"
-          className="flex-1 bg-white/5 border border-purple-500/20 rounded-full px-4 py-2 text-sm text-white placeholder-purple-500/40 outline-none focus:border-purple-400/50 transition-colors"
-        />
-        <button
-          onClick={send}
-          disabled={loading || !input.trim()}
-          className="w-9 h-9 flex items-center justify-center bg-purple-700 hover:bg-purple-600 disabled:bg-purple-900/40 text-white rounded-full transition-colors disabled:opacity-40 flex-shrink-0"
+      {/* Sign-in gate */}
+      {!showGate ? (
+        <div
+          className="mx-5 mb-5 border border-purple-500/20 rounded-xl bg-purple-950/30 px-5 py-4 flex items-center gap-3 cursor-pointer hover:border-purple-400/40 transition-colors"
+          onClick={() => setShowGate(true)}
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          <div className="w-8 h-8 rounded-full bg-purple-900/60 flex items-center justify-center flex-shrink-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-purple-400">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <p className="text-sm text-purple-400 flex-1">Sign in to interact with Empower AI</p>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-purple-600 flex-shrink-0">
+            <path d="M9 18l6-6-6-6"/>
           </svg>
-        </button>
-      </div>
+        </div>
+      ) : (
+        <div className="mx-5 mb-5 border border-purple-400/30 rounded-xl bg-purple-950/50 px-5 py-5 text-center">
+          <p className="text-sm text-white font-semibold mb-1">Join to start talking</p>
+          <p className="text-xs text-purple-400 mb-4">Create a free account or sign in to access Empower AI on your dashboard.</p>
+          <div className="flex gap-2 justify-center">
+            <Link
+              href="/register"
+              className="px-5 py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-full transition-colors"
+            >
+              Sign Up Free
+            </Link>
+            <Link
+              href="/login"
+              className="px-5 py-2 bg-transparent border border-purple-500/40 hover:border-purple-400/60 text-purple-300 text-xs font-bold rounded-full transition-colors"
+            >
+              Sign In
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Crisis footer */}
       <div className="px-5 py-2.5 bg-red-950/20 border-t border-red-500/10 text-center">
@@ -438,43 +385,10 @@ export default function HomePage() {
         <h2 className="text-3xl font-black text-white mb-3 tracking-tight">
           Join us in person
         </h2>
-        <p className="text-gray-500 text-sm mb-10 max-w-lg leading-relaxed">
+        <p className="text-gray-500 text-sm mb-2 max-w-lg leading-relaxed">
           From peer circles to sports days. Find an event near you.
         </p>
-
-        <div className="flex flex-col gap-4">
-          {EVENTS.length === 0 ? (
-            <div className="bg-white/[.02] border border-purple-500/10 rounded-2xl p-10 text-center">
-              <div className="w-12 h-12 bg-purple-950/50 border border-purple-500/15 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">📅</div>
-              <p className="font-bold text-white/60 text-sm mb-1">No events this month</p>
-              <p className="text-xs text-gray-600">Be on the lookout for future events. Follow us on social media to stay updated.</p>
-            </div>
-          ) : (
-            EVENTS.map((e) => (
-              <div
-                key={e.title}
-                className="flex gap-5 bg-white/[.03] border border-purple-500/12 rounded-2xl p-5 transition-colors"
-              >
-                <div className="min-w-[52px] bg-purple-700 rounded-xl flex flex-col items-center justify-center p-2 text-center flex-shrink-0">
-                  <span className="text-xl font-black text-white leading-none">{e.day}</span>
-                  <span className="text-[9px] font-bold text-purple-200 uppercase tracking-wider">{e.month}</span>
-                </div>
-                <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <h3 className="font-bold text-[#e8e2f8] text-sm mb-1">{e.title}</h3>
-                  <p className="text-xs text-gray-500">{e.detail}</p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-        <div className="mt-6">
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-2 text-xs text-purple-400 hover:text-purple-300 border border-purple-500/20 hover:border-purple-500/40 rounded-full px-5 py-2.5 transition-all"
-          >
-            Sign in to register for an event →
-          </Link>
-        </div>
+        <EventsSection events={EVENTS} requireAuth />
       </section>
 
       {/* QUOTE BAND */}
@@ -491,19 +405,21 @@ export default function HomePage() {
         </blockquote>
       </section>
 
-      {/* AI CHAT */}
+      {/* AI CHAT TEASER */}
       <section id="ai" className="max-w-3xl mx-auto px-6 py-16">
-        <div className="text-[10px] font-black text-purple-500 tracking-[.16em] uppercase mb-2">
-          AI wellness guide
+        <div className="flex flex-wrap items-center gap-3 mb-6">
+          <h2 className="text-2xl font-black text-white tracking-tight">
+            Interact with our Empower AI
+          </h2>
+          <span className="text-[9px] font-black text-purple-500 tracking-[.14em] uppercase bg-purple-900/30 border border-purple-500/20 px-3 py-1 rounded-full">
+            Sign in to chat
+          </span>
         </div>
-        <h2 className="text-3xl font-black text-white mb-3 tracking-tight">
-          Talk to Empower AI
-        </h2>
         <p className="text-gray-500 text-sm mb-8 max-w-lg leading-relaxed">
-          A safe, confidential space to share what's on your mind. Powered by
-          AI and guided by compassion.
+          A safe, confidential space to share what is on your mind. Sign in to
+          unlock full access on your personal dashboard.
         </p>
-        <AiChat />
+        <AiChatTeaser />
       </section>
 
       <div className="border-t border-purple-500/10" />

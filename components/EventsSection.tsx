@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
 
 type Event = { day: string; month: string; title: string; detail: string };
 
@@ -170,13 +172,68 @@ function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () =
   );
 }
 
-export default function EventsSection({ events }: { events: Event[] }) {
+function AuthGateModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="w-full max-w-sm bg-[#0f0a1e] border border-purple-500/20 rounded-2xl p-7 shadow-2xl shadow-purple-950/60 text-center">
+        <div className="w-12 h-12 bg-purple-900/50 border border-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-purple-400">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <h3 className="font-black text-white text-base mb-1">Sign in to register</h3>
+        <p className="text-xs text-purple-400 mb-6 leading-relaxed">
+          Create a free account or sign in to register your interest for this event.
+        </p>
+        <div className="flex gap-2 justify-center mb-4">
+          <Link
+            href="/register"
+            className="px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-full transition-colors"
+          >
+            Sign Up Free
+          </Link>
+          <Link
+            href="/login"
+            className="px-5 py-2.5 border border-purple-500/40 hover:border-purple-400/60 text-purple-300 text-xs font-bold rounded-full transition-colors"
+          >
+            Sign In
+          </Link>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-xs text-gray-600 hover:text-gray-400 transition-colors"
+        >
+          Maybe later
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function EventsSection({ events, requireAuth }: { events: Event[]; requireAuth?: boolean }) {
   const [activeEvent, setActiveEvent] = useState<string | null>(null);
+  const [showAuthGate, setShowAuthGate] = useState(false);
+  const { data: session, status } = useSession();
+
+  function handleInterested(eventTitle: string) {
+    if (requireAuth && status !== "loading" && !session) {
+      setShowAuthGate(true);
+    } else {
+      setActiveEvent(eventTitle);
+    }
+  }
 
   return (
     <section className="mb-16">
       {activeEvent !== null && (
         <EventModal eventTitle={activeEvent} onClose={() => setActiveEvent(null)} />
+      )}
+      {showAuthGate && (
+        <AuthGateModal onClose={() => setShowAuthGate(false)} />
       )}
 
       <h2 className="text-white font-bold text-2xl mb-6">Upcoming Events</h2>
@@ -197,7 +254,7 @@ export default function EventsSection({ events }: { events: Event[] }) {
             </div>
             <button
               type="button"
-              onClick={() => setActiveEvent(event.title)}
+              onClick={() => handleInterested(event.title)}
               className="flex-shrink-0 self-center flex items-center gap-1.5 text-[11px] font-bold text-purple-300 border border-purple-500/25 hover:border-purple-400/60 hover:bg-purple-900/20 rounded-full px-4 py-2 transition-all duration-200"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -212,7 +269,7 @@ export default function EventsSection({ events }: { events: Event[] }) {
       <div className="mt-5">
         <button
           type="button"
-          onClick={() => setActiveEvent("Sponsorship")}
+          onClick={() => handleInterested("Sponsorship")}
           className="inline-flex items-center gap-2 text-xs text-purple-500 hover:text-purple-300 border border-purple-500/15 hover:border-purple-500/40 rounded-full px-5 py-2.5 transition-all"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

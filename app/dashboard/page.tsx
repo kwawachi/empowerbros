@@ -63,106 +63,98 @@ export default async function DashboardPage() {
           </Link>
           <div className="flex items-center gap-4">
             <span className="text-sm text-purple-300 hidden sm:block">
-              Hey, <strong>{displayName}</strong> 👋
+              Hey, <strong>{displayName}</strong> 👋🏽
             </span>
             <SignOutButton />
           </div>
         </div>
       </nav>
 
-      <div className="max-w-6xl mx-auto px-6 py-12">
+      <div className="max-w-3xl mx-auto px-6 py-10">
         {/* Welcome Section */}
-        <section className="mb-16">
-          <h1 className="text-4xl font-black text-white mb-2">
-            Welcome back, {displayName}
-          </h1>
-          <p className="text-purple-300 text-lg">
-            Your safe space for peer support, stories, and mental wellbeing
-          </p>
+        <section className="mb-10 flex items-center gap-3">
+          <span className="text-3xl leading-none">👋🏽</span>
+          <div>
+            <h1 className="text-2xl font-black text-white leading-tight">
+              Welcome back, {displayName}
+            </h1>
+            <p className="text-purple-400 text-sm mt-0.5">Your safe space for peer support and mental wellbeing</p>
+          </div>
         </section>
 
-        {/* Two Column Layout: AI Chat + Your Stories */}
-        <div className="grid lg:grid-cols-3 gap-8 mb-16 items-start">
-          {/* AI Chat - spans 1 column */}
-          <div className="lg:col-span-1">
-            <h2 className="text-white font-bold text-xl mb-4">Talk to Empower AI</h2>
-            <AiChat />
-          </div>
+        {/* Empower AI */}
+        <section className="mb-10">
+          <h2 className="text-white font-bold text-base mb-3">Empower AI</h2>
+          <AiChat />
+        </section>
 
-          {/* Your Stories - spans 2 columns */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-white font-bold text-xl">Your Stories</h2>
-                <p className="text-purple-400 text-sm mt-1">
-                  {userStories.length === 0
-                    ? "Your journey starts with one story."
-                    : `${userStories.length} stor${userStories.length === 1 ? "y" : "ies"} shared`}
-                </p>
-              </div>
-              <Link
-                href="/new-story"
-                className="px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white text-sm font-bold rounded-full transition-colors"
-              >
-                + New Story
-              </Link>
+        {/* Your Stories */}
+        <section className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-white font-bold text-base">Your Stories</h2>
+              <p className="text-purple-400 text-xs mt-0.5">
+                {userStories.length === 0
+                  ? "Your journey starts with one story."
+                  : `${userStories.length} stor${userStories.length === 1 ? "y" : "ies"} shared`}
+              </p>
             </div>
-
-            {userStories.length === 0 ? (
-              <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-8 text-center">
-                <div className="text-4xl mb-4">✍️</div>
-                <h3 className="text-white font-bold mb-2">Share your first story</h3>
-                <p className="text-purple-300 text-sm mb-6">
-                  Your story matters. Sharing it helps others realize they're not alone.
-                </p>
-                <Link
-                  href="/new-story"
-                  className="inline-block px-6 py-3 bg-purple-700 hover:bg-purple-600 text-white text-sm font-bold rounded-full transition-colors"
-                >
-                  Start writing
-                </Link>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {userStories.map((story) => (
-                  <div
-                    key={story.id}
-                    className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-6 hover:border-purple-400/40 transition-colors"
-                  >
-                    <h3 className="text-white font-bold text-lg mb-2">{story.title}</h3>
-                    <p className="text-purple-300 text-sm mb-4 line-clamp-2">
-                      {story.excerpt || story.content}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-purple-400">
-                        {new Date(story.createdAt).toLocaleDateString("en-GB", {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        })}
-                      </span>
-                      <span className="text-xs bg-purple-900/50 text-purple-300 px-3 py-1 rounded-full">
-                        {story.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <Link
+              href="/new-story"
+              className="px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-full transition-colors"
+            >
+              + New Story
+            </Link>
           </div>
-        </div>
+
+          {userStories.length === 0 ? (
+            <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-8 text-center">
+              <div className="text-3xl mb-3">✍️</div>
+              <h3 className="text-white font-bold mb-1 text-sm">Share your first story</h3>
+              <p className="text-purple-400 text-xs">
+                Your story matters. Sharing it helps others realise they are not alone.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {userStories.map((story) => (
+                <div
+                  key={story.id}
+                  className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-5 hover:border-purple-400/40 transition-colors"
+                >
+                  <h3 className="text-white font-bold text-sm mb-1">{story.title}</h3>
+                  <p className="text-purple-300 text-xs mb-3 line-clamp-2">
+                    {story.excerpt || story.content}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-purple-500">
+                      {new Date(story.createdAt).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
+                    </span>
+                    <span className="text-xs bg-purple-900/50 text-purple-300 px-3 py-1 rounded-full">
+                      {story.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         <EventsSection events={EVENTS} />
 
         {/* Stories Feed - All Community Stories */}
         <section>
-          <h2 className="text-white font-bold text-2xl mb-6">Stories from the Community</h2>
+          <h2 className="text-white font-bold text-base mb-4">Community Stories</h2>
           {allStories.length === 0 ? (
             <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-12 text-center">
               <p className="text-purple-300">No stories shared yet. Be the first to share!</p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-4">
               {allStories.map((story) => (
                 <div
                   key={story.id}
