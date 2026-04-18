@@ -234,7 +234,7 @@ const TEAM = [
   },
   {
     initials: "LM",
-    photo: null,
+    photo: "/team/lauryn.jpg",
     name: "Lauryn Mposi",
     role: "Planning & Events Officer",
     bio: "BSc Development Economics graduate translating economic insight into community impact — designing and coordinating EmpowerBros events and programmes across Malawi.",
