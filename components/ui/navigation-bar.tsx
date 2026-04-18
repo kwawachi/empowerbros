@@ -13,7 +13,6 @@ import Link from "next/link";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "#stories", label: "Stories" },
   { href: "#events", label: "Events" },
   { href: "#analytics", label: "Analytics" },
   { href: "#team", label: "About" },

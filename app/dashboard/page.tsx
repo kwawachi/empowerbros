@@ -75,7 +75,7 @@ export default async function DashboardPage() {
         </section>
 
         {/* Two Column Layout: AI Chat + Your Stories */}
-        <div className="grid lg:grid-cols-3 gap-8 mb-16">
+        <div className="grid lg:grid-cols-3 gap-8 mb-16 items-start">
           {/* AI Chat - spans 1 column */}
           <div className="lg:col-span-1">
             <h2 className="text-white font-bold text-xl mb-4">Talk to Empower AI</h2>

@@ -54,7 +54,7 @@ export default function AiChat() {
   }
 
   return (
-    <div className="bg-purple-950/40 border border-purple-500/30 rounded-xl p-5 flex flex-col h-full gap-4 shadow-lg">
+    <div className="bg-purple-950/40 border border-purple-500/30 rounded-xl p-5 flex flex-col h-[520px] gap-4 shadow-lg">
       {/* Header */}
       <div className="flex items-center gap-3 pb-4 border-b border-purple-500/20">
         <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-800 rounded-lg flex items-center justify-center text-lg flex-shrink-0">

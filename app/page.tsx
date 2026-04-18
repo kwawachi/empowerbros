@@ -2,6 +2,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import NavigationBar from "@/components/ui/navigation-bar";
@@ -182,41 +184,6 @@ function AiChat() {
 }
 
 // ── Data ────────────────────────────────────────────────────────────────────
-const STORIES = [
-  {
-    tag: "Anxiety · School",
-    title: '"I thought I was the only one struggling with exams"',
-    excerpt:
-      "Form 4 was the hardest year of my life. The pressure, the sleepless nights — I thought something was wrong with me specifically.",
-    author: "Chisomo, 19",
-    location: "Lilongwe",
-  },
-  {
-    tag: "Depression · Recovery",
-    title: '"EmpowerBros gave me the words I couldn\'t find myself"',
-    excerpt:
-      "After my father passed I shut everyone out. I didn't know how to ask for help until I heard someone else tell my exact story.",
-    author: "Takondwa, 22",
-    location: "Blantyre",
-  },
-  {
-    tag: "Stigma · Men",
-    title: '"Men are told to be strong. Nobody tells us how."',
-    excerpt:
-      "Growing up, showing emotion was seen as weakness. The peer circles gave me a different definition of what strength actually means.",
-    author: "Yamikani, 24",
-    location: "Zomba",
-  },
-  {
-    tag: "Community · Growth",
-    title: '"I came for support. I stayed to give it."',
-    excerpt:
-      "When I joined the sports circle I was broken. Six months later I was co-leading sessions. Healing happens through helping others.",
-    author: "Blessings, 21",
-    location: "Mzuzu",
-  },
-];
-
 const EVENTS = [
   {
     id: "peer-support-may",
@@ -499,6 +466,16 @@ function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () =
 // ── Main Page ───────────────────────────────────────────────────────────────
 export default function HomePage() {
   const [activeEvent, setActiveEvent] = useState<string | null>(null);
+  const { data: session } = useSession();
+  const router = useRouter();
+
+  function handleEventInterest(eventTitle: string) {
+    if (!session) {
+      router.push("/login?callbackUrl=%2F%23events");
+    } else {
+      setActiveEvent(eventTitle);
+    }
+  }
 
   return (
     <main className="min-h-screen bg-[#09070f] text-[#e8e2f8]">
@@ -552,54 +529,6 @@ export default function HomePage() {
 
       <div className="border-t border-purple-500/10" />
 
-      {/* FEATURED STORIES */}
-      <section id="stories" className="max-w-5xl mx-auto px-6 py-16">
-        <div className="text-[10px] font-black text-purple-500 tracking-[.16em] uppercase mb-2">
-          Featured stories
-        </div>
-        <h2 className="text-3xl font-black text-white mb-3 tracking-tight">
-          Voices from the community
-        </h2>
-        <p className="text-gray-500 text-sm mb-10 max-w-lg leading-relaxed">
-          Real stories from young people across Malawi — shared to break stigma
-          and build solidarity.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-          {STORIES.map((s, i) => (
-            <div key={s.title} className="relative">
-              {/* Thought bubble body */}
-              <div className="bg-purple-900/15 border border-purple-500/15 rounded-[28px] p-6 hover:bg-purple-900/25 hover:border-purple-500/30 transition-all cursor-pointer group shadow-lg shadow-purple-950/20">
-                <div className="text-[9px] font-black text-purple-500 tracking-widest uppercase mb-3">{s.tag}</div>
-                <h3 className="font-bold text-[#e8e2f8] text-sm leading-snug mb-3 group-hover:text-purple-300 transition-colors">{s.title}</h3>
-                <p className="text-xs text-gray-500 leading-relaxed line-clamp-3 mb-4">{s.excerpt}</p>
-                <div className="text-[10px] text-gray-600 flex gap-2">
-                  <span className="text-purple-600">●</span>
-                  {s.author} · {s.location}
-                </div>
-              </div>
-              {/* Thought trail — alternates left/right */}
-              <div className={`flex items-end gap-1.5 mt-1.5 ${i % 2 === 0 ? "pl-10" : "justify-end pr-10"}`}>
-                <div className="w-4 h-4 rounded-full bg-purple-900/20 border border-purple-500/15" />
-                <div className="w-2.5 h-2.5 rounded-full bg-purple-900/15 border border-purple-500/10" />
-                <div className="w-1.5 h-1.5 rounded-full bg-purple-900/10" />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link
-            href="/login"
-            className="inline-block px-6 py-2.5 border border-purple-500/30 text-purple-400 text-xs font-bold rounded-full hover:border-purple-400/60 transition-colors"
-          >
-            Read all stories →
-          </Link>
-        </div>
-      </section>
-
-      <div className="border-t border-purple-500/10" />
-
       {/* EVENTS */}
       <section id="events" className="max-w-5xl mx-auto px-6 py-16">
         <div className="text-[10px] font-black text-purple-500 tracking-[.16em] uppercase mb-2">
@@ -635,11 +564,11 @@ export default function HomePage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActiveEvent(e.title)}
+                  onClick={() => handleEventInterest(e.title)}
                   className="flex-shrink-0 self-center flex items-center gap-1.5 text-[11px] font-bold text-purple-300 border border-purple-500/25 hover:border-purple-400/60 hover:bg-purple-900/20 rounded-full px-4 py-2 transition-all duration-200"
                 >
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                  Interested
+                  {session ? "Interested" : "Sign in to join"}
                 </button>
               </div>
             ))
@@ -648,7 +577,7 @@ export default function HomePage() {
         <div className="mt-6">
           <button
             type="button"
-            onClick={() => setActiveEvent("Sponsorship")}
+            onClick={() => handleEventInterest("Sponsorship")}
             className="inline-flex items-center gap-2 text-xs text-purple-500 hover:text-purple-300 border border-purple-500/15 hover:border-purple-500/40 rounded-full px-5 py-2.5 transition-all"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
@@ -781,10 +710,6 @@ export default function HomePage() {
             <a href="mailto:empowerbrosmw@gmail.com" aria-label="Email"
               className="w-10 h-10 flex items-center justify-center rounded-full border border-purple-500/15 text-gray-600 hover:text-purple-400 hover:border-purple-400/40 hover:bg-purple-900/10 transition-all duration-200">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            </a>
-            <a href="https://github.com/kwawachi/empowerbros" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-purple-500/15 text-gray-600 hover:text-white hover:border-white/20 hover:bg-white/5 transition-all duration-200">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.936.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
             </a>
           </div>
 
