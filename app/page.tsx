@@ -5,6 +5,9 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import NavigationBar from "@/components/ui/navigation-bar";
+import profileA from "@/app/_private/assets/profile-a13d2e.png";
+import profileB from "@/app/_private/assets/profile-b42c7d.png";
+import profileC from "@/app/_private/assets/profile-c88f1a.jpg";
 import EventsSection from "@/components/EventsSection";
 
 const FLOATING_WORDS = [
@@ -163,7 +166,7 @@ const EVENTS = [
 const TEAM = [
   {
     initials: "CC",
-    photo: "/team/christopher.png",
+    photo: profileA,
     name: "Christopher Chisi",
     role: "Founder & Director",
     bio: "Graduate student in applied data science. USAID Youth Well-Being Prize finalist. Building EmpowerBros to close the mental health gap for Malawian youth.",
@@ -172,7 +175,7 @@ const TEAM = [
   },
   {
     initials: "GS",
-    photo: "/team/george.png",
+    photo: profileB,
     name: "George Sichinga",
     role: "Co-Founder",
     bio: "MSc Applied Data Science candidate at LUANAR. Agricultural economist, HPC researcher, and R & Python facilitator bringing data-driven thinking to community mental health.",
@@ -181,7 +184,7 @@ const TEAM = [
   },
   {
     initials: "LM",
-    photo: "/team/lauryn.jpg",
+    photo: profileC,
     name: "Lauryn Mposi",
     role: "Planning & Events Officer",
     bio: "BSc Development Economics graduate translating economic insight into community impact. She designs and coordinates EmpowerBros events and programmes across Malawi.",

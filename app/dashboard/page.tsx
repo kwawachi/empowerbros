@@ -3,9 +3,11 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import SignOutButton from "@/components/SignOutButton";
 import AiChat from "@/components/AiChat";
 import EventsSection from "@/components/EventsSection";
+import siteLogo from "@/app/_private/assets/site-mark-7f3a9c.png";
 
 // Events data
 const EVENTS = [
@@ -59,7 +61,7 @@ export default async function DashboardPage() {
       <nav className="bg-[#0f0a1e]/95 border-b border-purple-500/15 px-6 sticky top-0 z-50 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto flex items-center justify-between py-2">
           <Link href="/" className="flex items-center gap-3">
-            <img src="/logo.png" alt="EmpowerBros" className="h-28 w-auto object-contain" />
+            <Image src={siteLogo} alt="EmpowerBros" className="h-28 w-auto object-contain" priority />
           </Link>
           <div className="flex items-center gap-4">
             <span className="text-sm text-purple-300 hidden sm:block">
