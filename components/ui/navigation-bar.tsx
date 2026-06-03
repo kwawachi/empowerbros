@@ -10,6 +10,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import Image from "next/image";
 import Link from "next/link";
+import siteLogo from "@/app/_private/assets/site-mark-7f3a9c.png";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -75,7 +76,7 @@ export default function NavigationBar() {
           {/* Logo */}
           <Link href="/" className="flex items-center">
             <Image
-              src="/logo.png"
+              src={siteLogo}
               alt="EmpowerBros"
               width={240}
               height={64}

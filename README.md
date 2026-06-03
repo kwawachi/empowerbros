@@ -20,6 +20,11 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Repository hygiene
+
+- Website brand/team images are stored in `app/_private/assets/` and imported in code, instead of being exposed from `public/`.
+- Local SQLite files and TypeScript build artifacts are ignored and should not be committed.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

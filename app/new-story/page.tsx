@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import siteLogo from "@/app/_private/assets/site-mark-7f3a9c.png";
 
 export default function NewStoryPage() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function NewStoryPage() {
         <div className="flex h-16 items-center justify-between max-w-3xl mx-auto">
           <Link href="/" className="flex items-center">
             <Image
-              src="/logo.png"
+              src={siteLogo}
               alt="EmpowerBros"
               width={160}
               height={48}
