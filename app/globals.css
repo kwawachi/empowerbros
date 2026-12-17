@@ -42,8 +42,43 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* EmpowerBros brand: forest green and mint from the brochure, ember orange from the logo */
+@theme {
+  --color-forest-950: #0b2e21;
+  --color-forest-900: #0f3d2b;
+  --color-forest-700: #155c3f;
+  --color-forest-500: #2f8a63;
+  --color-mint-400: #48bd8f;
+  --color-mint-200: #bfe8d5;
+  --color-mint-50: #eef8f3;
+  --color-ember-500: #e8822a;
+  --color-ember-600: #cf6d17;
+  --color-ink: #14211b;
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
 }
+
+/* Public marketing pages use a light surface */
+.site {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+.site h1, .site h2, .site h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+.site :focus-visible {
+  outline: 3px solid var(--color-ember-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+html { scroll-behavior: smooth; }

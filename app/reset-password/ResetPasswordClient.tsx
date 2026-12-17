@@ -68,18 +68,13 @@ export default function ResetPasswordClient() {
 
   if (!token) {
     return (
-      <main className="min-h-screen bg-[#09070f] flex items-center justify-center px-4">
+      <main className="min-h-screen bg-[#0b2e21] flex items-center justify-center px-4">
         <div className="w-full max-w-sm text-center">
           <div className="flex items-center gap-3 justify-center mb-8">
-            <div className="w-9 h-9 bg-purple-700 rounded-full flex items-center justify-center font-black text-white text-base">
-              E
-            </div>
-            <span className="font-extrabold text-lg text-purple-300 tracking-tight">
-              EmpowerBros
-            </span>
+            <a href="/" className="flex items-center gap-3"><img src="/brand/logo-mark.png" alt="" className="h-12 w-auto" /><span className="font-display font-extrabold text-xl text-white tracking-tight">EmpowerBros</span></a>
           </div>
           <p className="text-sm text-red-400">Invalid or missing reset token.</p>
-          <Link href="/forgot-password" className="text-purple-400 hover:text-purple-300 font-bold text-sm mt-4 inline-block">
+          <Link href="/forgot-password" className="text-emerald-400 hover:text-emerald-300 font-bold text-sm mt-4 inline-block">
             Request a new reset link
           </Link>
         </div>
@@ -88,19 +83,14 @@ export default function ResetPasswordClient() {
   }
 
   return (
-    <main className="min-h-screen bg-[#09070f] flex items-center justify-center px-4">
+    <main className="min-h-screen bg-[#0b2e21] flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="flex items-center gap-3 justify-center mb-8">
-          <div className="w-9 h-9 bg-purple-700 rounded-full flex items-center justify-center font-black text-white text-base">
-            E
-          </div>
-          <span className="font-extrabold text-lg text-purple-300 tracking-tight">
-            EmpowerBros
-          </span>
+          <a href="/" className="flex items-center gap-3"><img src="/brand/logo-mark.png" alt="" className="h-12 w-auto" /><span className="font-display font-extrabold text-xl text-white tracking-tight">EmpowerBros</span></a>
         </div>
 
-        <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-8">
+        <div className="bg-emerald-950/30 border border-emerald-500/20 rounded-2xl p-8">
           <h1 className="text-xl font-black text-white mb-1 tracking-tight">
             Create a new password
           </h1>
@@ -117,7 +107,7 @@ export default function ResetPasswordClient() {
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
-                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1.5">
+                <label className="text-[10px] font-black text-emerald-400 uppercase tracking-widest block mb-1.5">
                   New Password
                 </label>
                 <input
@@ -126,12 +116,12 @@ export default function ResetPasswordClient() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 6 characters"
-                  className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-purple-500/40 outline-none focus:border-purple-400/50 transition-colors"
+                  className="w-full bg-white/5 border border-emerald-500/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-emerald-500/40 outline-none focus:border-emerald-400/50 transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1.5">
+                <label className="text-[10px] font-black text-emerald-400 uppercase tracking-widest block mb-1.5">
                   Confirm Password
                 </label>
                 <input
@@ -140,7 +130,7 @@ export default function ResetPasswordClient() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm password"
-                  className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-purple-500/40 outline-none focus:border-purple-400/50 transition-colors"
+                  className="w-full bg-white/5 border border-emerald-500/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-emerald-500/40 outline-none focus:border-emerald-400/50 transition-colors"
                 />
               </div>
 
@@ -153,7 +143,7 @@ export default function ResetPasswordClient() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-purple-700 hover:bg-purple-600 text-white font-black text-sm rounded-full transition-colors disabled:opacity-40 mt-1"
+                className="w-full py-3 bg-emerald-700 hover:bg-emerald-600 text-white font-black text-sm rounded-full transition-colors disabled:opacity-40 mt-1"
               >
                 {loading ? "Resetting…" : "Reset password"}
               </button>
@@ -161,7 +151,7 @@ export default function ResetPasswordClient() {
           )}
 
           <p className="text-xs text-gray-600 text-center mt-5">
-            <Link href="/login" className="text-purple-400 hover:text-purple-300 font-bold">
+            <Link href="/login" className="text-emerald-400 hover:text-emerald-300 font-bold">
               Back to login
             </Link>
           </p>

@@ -90,36 +90,33 @@ export async function sendContactEmail(msg: {
 }
 
 // ── AI chat usage alert (batched — only logs, no spam) ────────────────────
+function escapeHtml(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Called by the Empower AI pipeline when crisis detection flags a message.
 export async function sendAiChatAlert(chat: {
   userEmail?: string;
   message: string;
   reply: string;
+  risk: "moderate" | "high" | "imminent" | "none";
 }) {
-  // Only notify team if the message contains crisis keywords
-  const crisisKeywords = [
-    "suicide", "kill myself", "end my life", "want to die",
-    "hurt myself", "self harm", "no reason to live",
-  ];
-  const isCrisis = crisisKeywords.some((kw) =>
-    chat.message.toLowerCase().includes(kw)
-  );
-
-  if (!isCrisis) return; // Only email for crisis messages — avoid inbox spam
-
+  if (chat.risk === "none") return;
+  const label = chat.risk === "imminent" ? "IMMINENT danger" : chat.risk === "high" ? "High risk" : "Moderate risk";
   await resend.emails.send({
     from: FROM,
     to: TEAM_EMAILS,
-    subject: `🚨 Crisis message detected in AI chat`,
+    subject: `[${label}] Empower AI flagged a message`,
     html: `
-      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;background:#09070f;color:#e8e2f8;padding:32px;border-radius:16px;border:1px solid #dc2626;">
-        <h2 style="color:#f87171;margin:0 0 8px;">⚠️ Possible crisis message</h2>
-        <p style="color:#9ca3af;font-size:13px;margin:0 0 24px;">A user sent a message that may indicate they are in distress.</p>
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;background:#0b2e21;color:#eef8f3;padding:32px;border-radius:16px;border:1px solid #e8822a;">
+        <h2 style="color:#e8822a;margin:0 0 8px;">${label}: follow up now</h2>
+        <p style="color:#bfe8d5;font-size:13px;margin:0 0 24px;">Empower AI sent the fixed crisis reply for high or imminent risk. Follow the EmpowerBros responder protocol.</p>
         <table style="width:100%;border-collapse:collapse;">
-          <tr><td style="padding:10px 0;border-bottom:1px solid #1f1535;color:#9ca3af;font-size:12px;width:80px;">User</td><td style="padding:10px 0;border-bottom:1px solid #1f1535;color:#e8e2f8;font-size:13px;">${chat.userEmail ?? "Not logged in"}</td></tr>
-          <tr><td style="padding:10px 0;border-bottom:1px solid #1f1535;color:#9ca3af;font-size:12px;vertical-align:top;">Message</td><td style="padding:10px 0;border-bottom:1px solid #1f1535;color:#fca5a5;font-size:13px;">${chat.message}</td></tr>
-          <tr><td style="padding:10px 0;color:#9ca3af;font-size:12px;vertical-align:top;">AI reply</td><td style="padding:10px 0;color:#e8e2f8;font-size:13px;">${chat.reply}</td></tr>
+          <tr><td style="padding:10px 0;border-bottom:1px solid #155c3f;color:#bfe8d5;font-size:12px;width:80px;">User</td><td style="padding:10px 0;border-bottom:1px solid #155c3f;font-size:13px;">${escapeHtml(chat.userEmail ?? "Unknown")}</td></tr>
+          <tr><td style="padding:10px 0;border-bottom:1px solid #155c3f;color:#bfe8d5;font-size:12px;vertical-align:top;">Message</td><td style="padding:10px 0;border-bottom:1px solid #155c3f;color:#ffd7b0;font-size:13px;">${escapeHtml(chat.message)}</td></tr>
+          <tr><td style="padding:10px 0;color:#bfe8d5;font-size:12px;vertical-align:top;">Reply sent</td><td style="padding:10px 0;font-size:13px;white-space:pre-line;">${escapeHtml(chat.reply)}</td></tr>
         </table>
-        <p style="color:#6b21a8;font-size:11px;margin-top:24px;">EmpowerBros · Lilongwe, Malawi</p>
+        <p style="color:#48bd8f;font-size:11px;margin-top:24px;">EmpowerBros · Lilongwe, Malawi</p>
       </div>
     `,
   });
