@@ -20,7 +20,7 @@ const EVENTS = [
 
 const TEAM: TeamMember[] = [
   {
-    photo: "/team/christopher.png",
+    photo: "/team/christopher.webp",
     name: "Christopher Chisi",
     role: "Founder and Director",
     bio: "Graduate student in applied data science and USAID Youth Well-Being Prize finalist, building EmpowerBros to close the mental health gap for Malawian youth.",
@@ -252,11 +252,6 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-5 text-[0.85rem] text-[#cfcfcf] border-l-2 border-mint-200 pl-3">
-                Empower AI is a peer support tool, not a counsellor. Your chats are saved with your account and handled by
-                our AI provider, Groq. If a message suggests you may be at risk, our team is alerted by email so we can
-                check on you.
-              </p>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-7">
                 <Link href="/register" className="go go-light">
                   Create a free account
