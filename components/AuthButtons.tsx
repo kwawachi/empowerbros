@@ -35,19 +35,16 @@ export default function AuthButtons() {
   }
 
   return (
-    <>
+    <div className="flex items-center gap-5 text-sm">
       <Link
         href="/login"
-        className="px-4 py-2 text-xs font-bold text-emerald-300 border border-emerald-500/30 rounded-full hover:border-emerald-400/60 transition-colors ml-2"
+        className="inline-flex min-h-11 items-center font-medium text-ink hover:text-forest-900 hover:underline underline-offset-2"
       >
         Sign in
       </Link>
-      <Link
-        href="/register"
-        className="px-4 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white rounded-full transition-colors"
-      >
-        Sign Up
+      <Link href="/register" className="go min-h-11">
+        Join free
       </Link>
-    </>
+    </div>
   );
 }
