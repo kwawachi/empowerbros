@@ -8,9 +8,14 @@ type Event = { day: string; month: string; title: string; detail: string };
 
 const fieldLabel = "block text-sm font-medium text-ink mb-1";
 const fieldInput =
-  "w-full h-11 rounded-lg border border-line bg-white px-3 text-[15px] text-ink placeholder:text-muted-ink/80 outline-none focus:border-forest-700 focus-visible:ring-2 focus-visible:ring-forest-700/30";
+  "w-full min-w-0 h-11 rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-muted-ink/80 outline-none focus:border-forest-700 focus-visible:ring-2 focus-visible:ring-forest-700/30";
 
-// Lean modal shell: white card, Escape and backdrop click close it, focus moves in on open.
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Lean modal shell: white card. On open, focus moves to the first field; Tab and Shift+Tab stay
+// inside the card; Escape and a backdrop tap close it. The page behind does not scroll while open.
+// The caller returns focus to the trigger on close.
 function Dialog({
   titleId,
   onClose,
@@ -30,22 +35,56 @@ function Dialog({
 
   useEffect(() => {
     const box = boxRef.current;
-    const first = box?.querySelector<HTMLElement>("input, select, a[href], button:not([data-close])");
-    (first ?? box)?.focus();
+    if (!box) return;
+    const focusables = () =>
+      Array.from(box.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
+
+    const first = box.querySelector<HTMLElement>("input, select, textarea, a[href], button:not([data-close])");
+    (first ?? box).focus();
 
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
         closeRef.current();
+        return;
+      }
+      if (e.key !== "Tab" || !box) return;
+      const list = focusables();
+      if (list.length === 0) {
+        e.preventDefault();
+        box.focus();
+        return;
+      }
+      const head = list[0];
+      const tail = list[list.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = !!active && box.contains(active);
+      if (e.shiftKey && (!inside || active === head || active === box)) {
+        e.preventDefault();
+        tail.focus();
+      } else if (!e.shiftKey && (!inside || active === tail)) {
+        e.preventDefault();
+        head.focus();
       }
     }
+    // If focus escapes some other way (screen reader, browser UI), bring it back.
+    function onFocusIn(e: FocusEvent) {
+      if (box && !box.contains(e.target as Node)) (focusables()[0] ?? box).focus();
+    }
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocusIn);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocusIn);
+      document.body.style.overflow = prevOverflow;
+    };
   }, []);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 py-4 bg-black/50 pb-[max(1rem,env(safe-area-inset-bottom))]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -54,7 +93,7 @@ function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full bg-white text-ink rounded-lg border border-line p-6 sm:p-7 shadow-lg outline-none ${className}`}
+        className={`w-full max-h-full overflow-y-auto overscroll-contain bg-white text-ink rounded-lg border border-line p-5 sm:p-7 shadow-lg outline-none ${className}`}
       >
         {children}
       </div>
@@ -95,6 +134,12 @@ function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () =
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const doneRef = useRef<HTMLButtonElement>(null);
+
+  // The submit button disappears on success: move focus to "Done" so it is not lost.
+  useEffect(() => {
+    if (done) doneRef.current?.focus();
+  }, [done]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -133,13 +178,13 @@ function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () =
         <div className="py-2" role="status">
           <p className="font-medium text-ink mb-1">You are registered.</p>
           <p className="text-sm text-muted-ink mb-5">We will be in touch with details closer to the event.</p>
-          <button type="button" onClick={onClose} className="btn">
+          <button ref={doneRef} type="button" onClick={onClose} className="btn !h-11">
             Done
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
             <div>
               <label htmlFor={`${uid}-name`} className={fieldLabel}>First name</label>
               <input
@@ -216,7 +261,7 @@ function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () =
             <p role="alert" className="text-sm text-crisis border-l-2 border-crisis pl-3">{error}</p>
           )}
           <div>
-            <button type="submit" disabled={loading} className="btn">
+            <button type="submit" disabled={loading} className="btn !h-11">
               {loading ? "Submitting…" : "Register interest"}
             </button>
           </div>
@@ -238,7 +283,7 @@ function AuthGateModal({ onClose }: { onClose: () => void }) {
         Create a free account or sign in to register your interest for this event.
       </p>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Link href="/register" className="btn">
+        <Link href="/register" className="btn !h-11">
           Sign up free
         </Link>
         <Link href="/login" className="go min-h-11">
@@ -260,11 +305,14 @@ export default function EventsSection({
   events,
   requireAuth,
   title = "Events this year",
+  className = "",
 }: {
   events: Event[];
   requireAuth?: boolean;
   /** Small heading above the list. Pass null when the page already has its own heading. */
   title?: string | null;
+  /** Outer spacing; the homepage section already has its own padding. */
+  className?: string;
 }) {
   const [activeEvent, setActiveEvent] = useState<string | null>(null);
   const [showAuthGate, setShowAuthGate] = useState(false);
@@ -287,7 +335,7 @@ export default function EventsSection({
   }
 
   return (
-    <section className="mb-16">
+    <section className={className}>
       {activeEvent !== null && (
         <EventModal eventTitle={activeEvent} onClose={() => closeAndRestoreFocus(() => setActiveEvent(null))} />
       )}
@@ -301,20 +349,20 @@ export default function EventsSection({
         {events.map((event) => (
           <li
             key={event.title}
-            className="grid grid-cols-[3.25rem_1fr] min-[560px]:grid-cols-[4rem_1fr_auto] gap-x-4 gap-y-1 items-center py-4 border-b border-line"
+            className="grid grid-cols-[3.25rem_1fr] min-[560px]:grid-cols-[4rem_1fr_auto] gap-x-4 items-start min-[560px]:items-center pt-4 pb-1 min-[560px]:py-4 border-b border-line"
           >
-            <span className="text-xs font-medium uppercase leading-tight text-muted-ink">
+            <span className="row-span-2 min-[560px]:row-span-1 text-xs font-medium uppercase leading-tight text-muted-ink">
               <span className="block text-2xl font-semibold normal-case text-ink">{event.day}</span>
               {event.month}
             </span>
             <div className="min-w-0">
               <h3 className="text-base font-medium text-ink leading-snug">{event.title}</h3>
-              <p className="text-sm text-muted-ink">{event.detail}</p>
+              <p className="text-[15px] text-muted-ink">{event.detail}</p>
             </div>
             <button
               type="button"
               onClick={(e) => handleInterested(event.title, e.currentTarget)}
-              className="go min-h-11 col-start-2 min-[560px]:col-start-auto justify-self-start min-[560px]:justify-self-end bg-transparent border-0 p-0 cursor-pointer text-[15px]"
+              className="go min-h-11 col-start-2 min-[560px]:col-start-auto justify-self-start min-[560px]:justify-self-end !items-start min-[560px]:!items-center pt-1 min-[560px]:pt-0 bg-transparent border-0 px-0 pb-0 cursor-pointer text-[15px]"
             >
               I&apos;m interested
             </button>
@@ -322,7 +370,7 @@ export default function EventsSection({
         ))}
       </ul>
 
-      <div className="mt-5">
+      <div className="mt-3">
         <button
           type="button"
           onClick={(e) => handleInterested("Sponsorship", e.currentTarget)}

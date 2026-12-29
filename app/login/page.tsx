@@ -9,9 +9,9 @@ import Link from "next/link";
 
 // Lean light auth look: paper page, white card, thin line border
 const shell =
-  "min-h-screen bg-paper text-ink flex items-center justify-center px-4 py-12 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-forest-700";
+  "min-h-screen min-h-dvh bg-paper text-ink flex items-center justify-center pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:py-12 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-forest-700";
 const fieldClass =
-  "w-full h-11 rounded-lg border border-line bg-white px-3 text-[15px] text-ink placeholder:text-muted-ink/80 transition-colors hover:border-muted-ink/40 focus:border-forest-700";
+  "w-full h-11 rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-muted-ink/80 transition-colors hover:border-muted-ink/40 focus:border-forest-700";
 const labelClass = "mb-1.5 block text-sm font-medium text-ink";
 
 export default function LoginPage() {
@@ -50,14 +50,14 @@ export default function LoginPage() {
   return (
     <main className={shell}>
       <div className="w-full max-w-sm">
-        <Link href="/" className="mx-auto mb-8 flex w-fit items-center gap-2.5 rounded" aria-label="EmpowerBros home">
+        <Link href="/" className="mx-auto mb-6 sm:mb-8 flex w-fit min-h-11 items-center gap-2.5 rounded" aria-label="EmpowerBros home">
           <Image src="/brand/logo-mark.png" alt="" width={40} height={48} priority className="h-10 w-auto" />
           <span className="text-lg font-semibold tracking-tight text-ink">EmpowerBros</span>
         </Link>
 
-        <div className="rounded-xl border border-line bg-white p-7 sm:p-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Welcome back</h1>
-          <p className="mt-1.5 text-sm font-light text-muted-ink">
+        <div className="rounded-xl border border-line bg-white p-6 sm:p-8">
+          <h1 className="text-[clamp(1.4rem,1.2rem+1vw,1.5rem)] font-semibold tracking-tight text-ink">Welcome back</h1>
+          <p className="mt-1.5 text-[15px] sm:text-sm font-light text-muted-ink">
             Sign in to chat with Empower AI, share stories and join events.
           </p>
 
@@ -83,7 +83,7 @@ export default function LoginPage() {
                 <label htmlFor="login-password" className="text-sm font-medium text-ink">
                   Password
                 </label>
-                <Link href="/forgot-password" className="text-sm text-forest-700 hover:text-forest-900 hover:underline underline-offset-2">
+                <Link href="/forgot-password" className="relative text-sm text-forest-700 after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-forest-900 hover:underline underline-offset-2">
                   Forgot it?
                 </Link>
               </div>
@@ -105,15 +105,15 @@ export default function LoginPage() {
               </p>
             )}
 
-            <button type="submit" disabled={loading} className="btn mt-1 h-11 w-full sm:w-auto sm:self-start">
+            <button type="submit" disabled={loading} className="btn mt-1 !h-11 w-full sm:w-auto sm:self-start">
               {loading ? "Signing in…" : "Sign in"}
             </button>
           </form>
         </div>
 
-        <p className="mt-6 text-center text-sm text-muted-ink">
+        <p className="mt-6 text-center text-[15px] sm:text-sm text-muted-ink">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="go">
+          <Link href="/register" className="go min-h-11">
             Sign up
           </Link>
         </p>

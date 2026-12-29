@@ -6,9 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 const shell =
-  "min-h-screen bg-paper text-ink flex items-center justify-center px-4 py-12 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-forest-700";
+  "min-h-screen min-h-dvh bg-paper text-ink flex items-center justify-center pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:py-12 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-forest-700";
 const fieldClass =
-  "w-full h-11 rounded-lg border border-line bg-white px-3 text-[15px] text-ink placeholder:text-muted-ink/80 transition-colors hover:border-muted-ink/40 focus:border-forest-700";
+  "w-full h-11 rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-muted-ink/80 transition-colors hover:border-muted-ink/40 focus:border-forest-700";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
         setMessage(data.message);
         setEmail("");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to send reset email. Please try again.");
     } finally {
       setLoading(false);
@@ -47,14 +47,14 @@ export default function ForgotPasswordPage() {
   return (
     <main className={shell}>
       <div className="w-full max-w-sm">
-        <Link href="/" className="mx-auto mb-8 flex w-fit items-center gap-2.5 rounded" aria-label="EmpowerBros home">
+        <Link href="/" className="mx-auto mb-6 sm:mb-8 flex w-fit min-h-11 items-center gap-2.5 rounded" aria-label="EmpowerBros home">
           <Image src="/brand/logo-mark.png" alt="" width={40} height={48} priority className="h-10 w-auto" />
           <span className="text-lg font-semibold tracking-tight text-ink">EmpowerBros</span>
         </Link>
 
-        <div className="rounded-xl border border-line bg-white p-7 sm:p-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Reset your password</h1>
-          <p className="mt-1.5 text-sm font-light text-muted-ink">
+        <div className="rounded-xl border border-line bg-white p-6 sm:p-8">
+          <h1 className="text-[clamp(1.4rem,1.2rem+1vw,1.5rem)] font-semibold tracking-tight text-ink">Reset your password</h1>
+          <p className="mt-1.5 text-[15px] sm:text-sm font-light text-muted-ink">
             Enter your email and we&apos;ll send you a link to create a new password.
           </p>
 
@@ -87,15 +87,15 @@ export default function ForgotPasswordPage() {
               </p>
             )}
 
-            <button type="submit" disabled={loading} className="btn mt-1 h-11 w-full sm:w-auto sm:self-start">
+            <button type="submit" disabled={loading} className="btn mt-1 !h-11 w-full sm:w-auto sm:self-start">
               {loading ? "Sending…" : "Send reset link"}
             </button>
           </form>
         </div>
 
-        <p className="mt-6 text-center text-sm text-muted-ink">
+        <p className="mt-6 text-center text-[15px] sm:text-sm text-muted-ink">
           Remember your password?{" "}
-          <Link href="/login" className="go">
+          <Link href="/login" className="go min-h-11">
             Sign in
           </Link>
         </p>

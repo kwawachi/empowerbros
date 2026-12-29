@@ -3,6 +3,8 @@
 // Hero "In the news" panel: one verified Malawian news story at a time.
 // Advances every 7 s with a thin progress bar; pauses on hover, on focus or with the Pause button.
 // With reduced motion there is no auto-advance and no animation.
+// Height: every story is also rendered as an invisible "ghost" in the same grid cell, so the box
+// is as tall as the longest story at the current width and the controls never jump.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NewsItem } from "@/lib/news";
 import { CRISIS_LINES, telHref } from "@/lib/helplines";
@@ -19,6 +21,10 @@ function formatDate(iso: string): string {
 }
 
 type Phase = "on" | "leave" | "enter";
+
+const META = "text-[0.85rem] text-muted-ink font-medium";
+const HEADLINE = "mt-2 !text-[clamp(1.15rem,0.95rem+0.9vw,1.5rem)] leading-[1.25] !font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]";
+const QUOTE = "mt-4 pl-3.5 border-l-2 border-line text-[15px] sm:text-base text-muted-ink leading-normal";
 
 export default function NewsPanel({ items }: { items: NewsItem[] }) {
   const n = items.length;
@@ -124,7 +130,7 @@ export default function NewsPanel({ items }: { items: NewsItem[] }) {
       ref={boxRef}
       aria-labelledby="news-h"
       aria-roledescription="carousel"
-      className="border-t-2 border-ink pt-4"
+      className="min-w-0 border-t-2 border-ink pt-4"
       onMouseEnter={() => setHold(true)}
       onMouseLeave={() => setHold(false)}
       onFocus={() => setHold(true)}
@@ -142,26 +148,37 @@ export default function NewsPanel({ items }: { items: NewsItem[] }) {
       </div>
 
       {/* Announce stories only when they change by the reader's hand, not every 7 s. */}
-      <div className="min-h-[15.5rem] mt-5" aria-live={running ? "off" : "polite"} aria-atomic="true">
-        <article style={storyStyle}>
-          <p className="text-[0.85rem] text-muted-ink font-medium">
-            {item.outlet} · <time dateTime={item.date}>{formatDate(item.date)}</time>
-          </p>
-          <h3 className="mt-2 !text-[clamp(1.25rem,2.2vw,1.6rem)] leading-[1.25] !font-semibold">
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ink no-underline bg-[linear-gradient(currentColor,currentColor)] bg-no-repeat bg-[position:0_100%] bg-[length:0_1px] hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px] transition-[background-size] duration-300"
-            >
-              {item.headline}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </h3>
-          <blockquote className="mt-4 pl-3.5 border-l-2 border-line text-base text-muted-ink leading-normal">
-            &ldquo;{item.quote}&rdquo;
-          </blockquote>
-        </article>
+      <div className="grid mt-5">
+        {items.map((g) => (
+          <div key={g.url} className="invisible [grid-area:1/1]" aria-hidden="true">
+            <p className={META}>
+              {g.outlet} · {formatDate(g.date)}
+            </p>
+            <p className={HEADLINE}>{g.headline}</p>
+            <p className={QUOTE}>&ldquo;{g.quote}&rdquo;</p>
+          </div>
+        ))}
+        <div className="[grid-area:1/1]" aria-live={running ? "off" : "polite"} aria-atomic="true">
+          <article style={storyStyle}>
+            <p className={META}>
+              {item.outlet} · <time dateTime={item.date}>{formatDate(item.date)}</time>
+            </p>
+            <h3 className={HEADLINE}>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink no-underline bg-[linear-gradient(currentColor,currentColor)] bg-no-repeat bg-[position:0_100%] bg-[length:0_1px] hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px] transition-[background-size] duration-300"
+              >
+                {item.headline}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </h3>
+            <blockquote className={QUOTE}>
+              &ldquo;{item.quote}&rdquo;
+            </blockquote>
+          </article>
+        </div>
       </div>
 
       <div className="flex items-center gap-2 mt-3">
@@ -186,10 +203,10 @@ export default function NewsPanel({ items }: { items: NewsItem[] }) {
         </button>
       </div>
 
-      <p className="text-[0.8rem] text-muted-ink mt-4">
+      <p className="text-[0.9rem] sm:text-[0.8rem] text-muted-ink mt-4 leading-relaxed">
         Headlines and short quotes from Malawian news, linked to the original articles. If this brings up difficult
         feelings, call Lifeline Malawi on{" "}
-        <a href={telHref(lifeline)} className="font-medium text-forest-700 underline underline-offset-2">
+        <a href={telHref(lifeline)} className="py-3 font-medium text-forest-700 underline underline-offset-2 whitespace-nowrap">
           {lifeline}
         </a>
         .
