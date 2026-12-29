@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     }
 
     const verified = await jwtVerify(token, SECRET);
-    const user = verified.payload as any;
+    const user = verified.payload as { id?: unknown; email?: unknown; name?: unknown };
 
     return NextResponse.json({
       user: {

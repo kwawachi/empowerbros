@@ -38,12 +38,94 @@
   --color-ring: var(--ring);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* EmpowerBros brand: forest green and mint from the brochure, ember orange from the logo.
+   UI refresh: black for headings and dark bands, green for links, orange only in the logo. */
+@theme {
+  --color-forest-950: #0b2e21;
+  --color-forest-900: #0f3d2b;
+  --color-forest-700: #155c3f;
+  --color-forest-500: #2f8a63;
+  --color-mint-400: #48bd8f;
+  --color-mint-200: #bfe8d5;
+  --color-mint-50: #eef6f1;
+  --color-ember-500: #e8822a;
+  --color-ember-600: #cf6d17;
+  --color-ember-700: #a34e0c;
+  --color-ink: #111111;
+  --color-ink-2: #1c1c1c;
+  --color-muted-ink: #4a5a52;
+  --color-paper: #fbfaf6;
+  --color-line: #dfe6e1;
+  --color-crisis: #b42318;
+  --font-display: var(--font-figtree), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: var(--font-figtree), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Public pages use a light paper surface */
+.site {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 400;
+}
+/* Lean headings: semibold for titles, medium for small headings */
+.site h1, .site h2, .font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.site h3 { font-weight: 500; letter-spacing: -0.01em; color: var(--color-ink); }
+.site :focus-visible {
+  outline: 3px solid var(--color-forest-700);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Links that act as actions: text plus an arrow, no pill */
+.go {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-weight: 500; color: var(--color-forest-700); text-decoration: none;
+}
+.go::after { content: "\2192"; transition: transform .2s ease; }
+.go:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--color-forest-900); }
+.go:hover::after { transform: translateX(4px); }
+.go-light { color: #ffffff; }
+.go-light:hover { color: var(--color-mint-200); }
+
+/* The one slim button allowed per view */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  height: 2.5rem; padding: 0 1rem; border-radius: 8px;
+  background: var(--color-ink); color: #fff; font-weight: 500; font-size: .95rem;
+  text-decoration: none; transition: background .2s ease; border: 0; cursor: pointer;
+}
+.btn:hover { background: var(--color-forest-700); color: #fff; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Small section label with a short black rule */
+.eyebrow {
+  display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem;
+  font-size: .78rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--color-muted-ink);
+}
+.eyebrow::before { content: ""; width: 16px; height: 2px; background: currentColor; }
+
+/* Gentle reveal on scroll (Reveal component adds .in) */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+html { scroll-behavior: smooth; }

@@ -2,7 +2,13 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+
+const shell =
+  "min-h-screen min-h-dvh bg-paper text-ink flex items-center justify-center pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:py-12 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-forest-700";
+const fieldClass =
+  "w-full h-11 rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-muted-ink/80 transition-colors hover:border-muted-ink/40 focus:border-forest-700";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -31,7 +37,7 @@ export default function ForgotPasswordPage() {
         setMessage(data.message);
         setEmail("");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to send reset email. Please try again.");
     } finally {
       setLoading(false);
@@ -39,69 +45,60 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#09070f] flex items-center justify-center px-4">
+    <main className={shell}>
       <div className="w-full max-w-sm">
-        {/* Logo */}
-        <div className="flex items-center gap-3 justify-center mb-8">
-          <div className="w-9 h-9 bg-purple-700 rounded-full flex items-center justify-center font-black text-white text-base">
-            E
-          </div>
-          <span className="font-extrabold text-lg text-purple-300 tracking-tight">
-            EmpowerBros
-          </span>
-        </div>
+        <Link href="/" className="mx-auto mb-6 sm:mb-8 flex w-fit min-h-11 items-center gap-2.5 rounded" aria-label="EmpowerBros home">
+          <Image src="/brand/logo-mark.png" alt="" width={40} height={48} priority className="h-10 w-auto" />
+          <span className="text-lg font-semibold tracking-tight text-ink">EmpowerBros</span>
+        </Link>
 
-        <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-8">
-          <h1 className="text-xl font-black text-white mb-1 tracking-tight">
-            Reset your password
-          </h1>
-          <p className="text-xs text-gray-500 mb-6">
-            Enter your email and we'll send you a link to create a new password.
+        <div className="rounded-xl border border-line bg-white p-6 sm:p-8">
+          <h1 className="text-[clamp(1.4rem,1.2rem+1vw,1.5rem)] font-semibold tracking-tight text-ink">Reset your password</h1>
+          <p className="mt-1.5 text-[15px] sm:text-sm font-light text-muted-ink">
+            Enter your email and we&apos;ll send you a link to create a new password.
           </p>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
             <div>
-              <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1.5">
+              <label htmlFor="forgot-email" className="mb-1.5 block text-sm font-medium text-ink">
                 Email
               </label>
               <input
+                id="forgot-email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-purple-500/40 outline-none focus:border-purple-400/50 transition-colors"
+                className={fieldClass}
               />
             </div>
 
             {error && (
-              <p className="text-xs text-red-400 bg-red-900/20 border border-red-500/20 rounded-xl px-4 py-2.5">
+              <p role="alert" className="rounded-lg border border-crisis/20 bg-crisis/5 px-3 py-2.5 text-sm text-crisis">
                 {error}
               </p>
             )}
 
             {message && (
-              <p className="text-xs text-green-400 bg-green-900/20 border border-green-500/20 rounded-xl px-4 py-2.5">
+              <p role="status" className="rounded-lg border border-mint-200 bg-mint-50 px-3 py-2.5 text-sm text-forest-900">
                 {message}
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-purple-700 hover:bg-purple-600 text-white font-black text-sm rounded-full transition-colors disabled:opacity-40 mt-1"
-            >
+            <button type="submit" disabled={loading} className="btn mt-1 !h-11 w-full sm:w-auto sm:self-start">
               {loading ? "Sending…" : "Send reset link"}
             </button>
           </form>
-
-          <p className="text-xs text-gray-600 text-center mt-5">
-            Remember your password?{" "}
-            <Link href="/login" className="text-purple-400 hover:text-purple-300 font-bold">
-              Sign in
-            </Link>
-          </p>
         </div>
+
+        <p className="mt-6 text-center text-[15px] sm:text-sm text-muted-ink">
+          Remember your password?{" "}
+          <Link href="/login" className="go min-h-11">
+            Sign in
+          </Link>
+        </p>
       </div>
     </main>
   );

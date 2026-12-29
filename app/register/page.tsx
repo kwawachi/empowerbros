@@ -3,7 +3,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
+
+const shell =
+  "min-h-screen min-h-dvh bg-paper text-ink flex items-center justify-center pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:py-12 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-forest-700";
+const fieldClass =
+  "w-full h-11 rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-muted-ink/80 transition-colors hover:border-muted-ink/40 focus:border-forest-700";
+
+const FIELDS = [
+  { name: "name", label: "Full name", type: "text", placeholder: "Your name", autoComplete: "name" },
+  { name: "email", label: "Email", type: "email", placeholder: "you@example.com", autoComplete: "email" },
+  { name: "password", label: "Password", type: "password", placeholder: "Min. 6 characters", autoComplete: "new-password" },
+] as const;
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -46,70 +58,55 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#09070f] flex items-center justify-center px-4">
+    <main className={shell}>
       <div className="w-full max-w-sm">
-        {/* Logo */}
-        <div className="flex items-center gap-3 justify-center mb-8">
-          <div className="w-9 h-9 bg-purple-700 rounded-full flex items-center justify-center font-black text-white text-base">
-            E
-          </div>
-          <span className="font-extrabold text-lg text-purple-300 tracking-tight">
-            EmpowerBros
-          </span>
-        </div>
+        <Link href="/" className="mx-auto mb-6 sm:mb-8 flex w-fit min-h-11 items-center gap-2.5 rounded" aria-label="EmpowerBros home">
+          <Image src="/brand/logo-mark.png" alt="" width={40} height={48} priority className="h-10 w-auto" />
+          <span className="text-lg font-semibold tracking-tight text-ink">EmpowerBros</span>
+        </Link>
 
-        <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-8">
-          <h1 className="text-xl font-black text-white mb-1 tracking-tight">
-            Sign Up
-          </h1>
-          <p className="text-xs text-gray-500 mb-6">
-            Free forever. Your story matters.
-          </p>
+        <div className="rounded-xl border border-line bg-white p-6 sm:p-8">
+          <h1 className="text-[clamp(1.4rem,1.2rem+1vw,1.5rem)] font-semibold tracking-tight text-ink">Create your account</h1>
+          <p className="mt-1.5 text-[15px] sm:text-sm font-light text-muted-ink">Free, always. Your story matters.</p>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {[
-              { name: "name", label: "Full name", type: "text", placeholder: "Your name" },
-              { name: "email", label: "Email", type: "email", placeholder: "you@example.com" },
-              { name: "password", label: "Password", type: "password", placeholder: "Min. 6 characters" },
-            ].map((field) => (
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+            {FIELDS.map((field) => (
               <div key={field.name}>
-                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1.5">
+                <label htmlFor={`register-${field.name}`} className="mb-1.5 block text-sm font-medium text-ink">
                   {field.label}
                 </label>
                 <input
+                  id={`register-${field.name}`}
                   type={field.type}
                   name={field.name}
+                  autoComplete={field.autoComplete}
                   required
-                  value={form[field.name as keyof typeof form]}
+                  value={form[field.name]}
                   onChange={onChange}
                   placeholder={field.placeholder}
-                  className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-purple-500/40 outline-none focus:border-purple-400/50 transition-colors"
+                  className={fieldClass}
                 />
               </div>
             ))}
 
             {error && (
-              <p className="text-xs text-red-400 bg-red-900/20 border border-red-500/20 rounded-xl px-4 py-2.5">
+              <p role="alert" className="rounded-lg border border-crisis/20 bg-crisis/5 px-3 py-2.5 text-sm text-crisis">
                 {error}
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-purple-700 hover:bg-purple-600 text-white font-black text-sm rounded-full transition-colors disabled:opacity-40 mt-1"
-            >
+            <button type="submit" disabled={loading} className="btn mt-1 !h-11 w-full sm:w-auto sm:self-start">
               {loading ? "Creating account…" : "Sign up"}
             </button>
           </form>
-
-          <p className="text-xs text-gray-600 text-center mt-5">
-            Already have an account?{" "}
-            <Link href="/login" className="text-purple-400 hover:text-purple-300 font-bold">
-              Sign in
-            </Link>
-          </p>
         </div>
+
+        <p className="mt-6 text-center text-[15px] sm:text-sm text-muted-ink">
+          Already have an account?{" "}
+          <Link href="/login" className="go min-h-11">
+            Sign in
+          </Link>
+        </p>
       </div>
     </main>
   );

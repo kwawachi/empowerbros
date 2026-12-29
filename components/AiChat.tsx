@@ -1,13 +1,16 @@
 // components/AiChat.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 
-type Message = { role: "bot" | "user"; text: string };
+type Risk = "none" | "moderate" | "high" | "imminent";
+type Message = { role: "bot" | "user"; text: string; risk?: Risk };
 
 const WELCOME: Message = {
   role: "bot",
-  text: "Hi there! I'm Empower AI. I'm here to listen and support you. What's on your mind?",
+  text: "Hi, I'm Empower AI, a peer support chatbot. I'm not a counsellor, but I'm here to listen. What's on your mind today?",
 };
 
 export default function AiChat() {
@@ -17,8 +20,8 @@ export default function AiChat() {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [messages, loading]);
 
   async function send() {
     const text = input.trim();
@@ -27,26 +30,25 @@ export default function AiChat() {
     const next: Message[] = [...messages, { role: "user", text }];
     setMessages(next);
     setLoading(true);
-
     try {
       const res = await fetch("/api/ai-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: next
-            .filter((m) => m.role !== "bot" || m !== WELCOME)
-            .map((m) => ({
-              role: m.role === "user" ? "user" : "assistant",
-              content: m.text,
-            })),
+            .filter((m) => m !== WELCOME)
+            .map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
         }),
       });
       const data = await res.json();
-      setMessages((prev) => [...prev, { role: "bot", text: data.reply }]);
+      setMessages((prev) => [...prev, { role: "bot", text: data.reply, risk: data.risk }]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "bot", text: "Something went wrong. Please try again." },
+        {
+          role: "bot",
+          text: "Something went wrong. If you need to talk to someone now, call Lifeline Malawi on 0999 399 765 or dial 116.",
+        },
       ]);
     } finally {
       setLoading(false);
@@ -54,66 +56,96 @@ export default function AiChat() {
   }
 
   return (
-    <div className="bg-purple-950/40 border border-purple-500/30 rounded-xl p-5 flex flex-col h-[520px] gap-4 shadow-lg">
-      {/* Header */}
-      <div className="flex items-center gap-3 pb-4 border-b border-purple-500/20">
-        <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-800 rounded-lg flex items-center justify-center text-lg flex-shrink-0">
-          🤖
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-bold text-white text-sm">Empower AI</div>
-          <div className="text-xs text-purple-400 font-semibold tracking-wider uppercase leading-tight">
-            Confidential Support
+    <div className="rounded-[14px] bg-white text-ink border border-line flex flex-col h-[clamp(26rem,calc(100dvh-7rem),35rem)] overflow-hidden">
+      <div className="px-4 sm:px-5 pt-3 sm:pt-4 pb-3 border-b border-line">
+        <div className="flex items-center gap-3">
+          <Image src="/brand/logo-mark.png" alt="" width={28} height={34} className="h-auto w-7" />
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold leading-none">Empower AI</p>
+            <p className="text-xs text-muted-ink mt-1">Peer support · not a counsellor</p>
           </div>
+          <Link
+            href="/get-help"
+            className="inline-flex items-center min-h-11 text-sm font-medium text-forest-700 hover:text-forest-900 hover:underline underline-offset-4"
+          >
+            Get help
+          </Link>
         </div>
+        <p className="text-xs text-muted-ink leading-relaxed mt-2">
+          Your chats are saved with your account and handled by our AI provider, Groq. If a message suggests you may be at
+          risk, our team is alerted by email so we can check on you.
+        </p>
       </div>
 
-      {/* Messages Area */}
-      <div className="flex flex-col gap-3 flex-1 overflow-y-auto pr-2 min-h-64">
-        {messages.map((m, i) => (
-          <div
-            key={i}
-            className={`rounded-lg px-3 py-2 text-xs leading-relaxed break-words ${
-              m.role === "bot"
-                ? "bg-purple-900/50 border border-purple-500/20 text-purple-100 self-start max-w-xs"
-                : "bg-purple-600/40 border border-purple-400/30 text-white self-end max-w-xs"
-            }`}
-          >
-            {m.text}
-          </div>
-        ))}
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 flex flex-col gap-3" aria-live="polite">
+        {messages.map((m, i) =>
+          m.role === "bot" && (m.risk === "high" || m.risk === "imminent") ? (
+            <div key={i} className="self-stretch rounded-lg border border-line border-l-4 border-l-crisis bg-white px-4 py-3 text-base sm:text-[15px] leading-relaxed">
+              <p className="font-semibold text-crisis mb-1">Please reach a person now</p>
+              <p className="whitespace-pre-line">{m.text}</p>
+              <ul className="flex flex-wrap gap-x-6 gap-y-0 mt-2">
+                <li>
+                  <a href="tel:+265999399765" className="inline-flex items-center min-h-11 font-semibold text-ink underline underline-offset-4 hover:text-forest-700">
+                    Call Lifeline 0999 399 765
+                  </a>
+                </li>
+                <li>
+                  <a href="tel:116" className="inline-flex items-center min-h-11 font-semibold text-ink underline underline-offset-4 hover:text-forest-700">
+                    Call 116
+                  </a>
+                </li>
+                <li>
+                  <a href="tel:997" className="inline-flex items-center min-h-11 font-semibold text-crisis underline underline-offset-4">
+                    Call 997
+                  </a>
+                </li>
+              </ul>
+            </div>
+          ) : (
+            <p
+              key={i}
+              className={`max-w-[88%] sm:max-w-[85%] rounded-xl px-4 py-2.5 text-base sm:text-[15px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] ${
+                m.role === "bot" ? "self-start bg-mint-50 rounded-tl-sm" : "self-end bg-forest-700 text-white rounded-tr-sm"
+              }`}
+            >
+              {m.text}
+            </p>
+          ),
+        )}
         {loading && (
-          <div className="bg-purple-900/50 border border-purple-500/20 text-purple-200 rounded-lg px-3 py-2 text-xs self-start max-w-xs">
-            <span className="animate-pulse">Thinking…</span>
-          </div>
+          <p className="self-start bg-mint-50 rounded-xl px-4 py-2.5 text-sm text-muted-ink motion-safe:animate-pulse">Typing…</p>
         )}
         <div ref={endRef} />
       </div>
 
-      {/* Input Area */}
-      <div className="flex gap-2 pt-2 border-t border-purple-500/20">
+      <form
+        className="flex gap-2 px-3 sm:px-4 py-3 border-t border-line"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send();
+        }}
+      >
+        <label htmlFor="ai-input" className="sr-only">Message Empower AI</label>
         <input
+          id="ai-input"
           type="text"
           value={input}
+          maxLength={2000}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && send()}
-          placeholder="Ask Empower AI…"
-          className="flex-1 bg-white/5 border border-purple-500/30 rounded-lg px-3 py-2 text-xs text-white placeholder-purple-400/50 outline-none focus:border-purple-400/60 focus:bg-white/8 transition-all"
+          placeholder="Type in English or Chichewa…"
+          className="flex-1 min-w-0 h-11 rounded-lg border border-line px-3 text-base outline-none focus:border-forest-700 focus-visible:ring-2 focus-visible:ring-forest-700/30"
         />
         <button
-          onClick={send}
+          type="submit"
           disabled={loading || !input.trim()}
-          className="px-3 py-2 bg-purple-700 hover:bg-purple-600 disabled:bg-purple-900 text-white text-xs font-bold rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
+          className="btn !h-11 shrink-0"
         >
           Send
         </button>
-      </div>
-
-      {/* Disclaimer */}
-      <div className="text-xs text-purple-400 text-center leading-tight space-y-1 pt-1 border-t border-purple-500/10">
-        <p>Confidential peer support</p>
-        <p className="text-red-400/70 font-semibold">Crisis: +265 1 524 311</p>
-      </div>
+      </form>
+      <p className="text-xs leading-snug text-center text-muted-ink px-4 pb-3">
+        Empower AI can make mistakes and cannot help in an emergency. In danger? Call 997. To talk: Lifeline 0999 399 765, or 116.
+      </p>
     </div>
   );
 }

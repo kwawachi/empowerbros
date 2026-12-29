@@ -15,10 +15,11 @@ export default function SignOutButton() {
 
   return (
     <button
+      type="button"
       onClick={handleSignOut}
-      className="px-4 py-2 text-sm font-bold text-purple-300 border border-purple-500/30 rounded-full hover:border-purple-400/60 hover:text-purple-200 transition-colors"
+      className="inline-flex min-h-11 items-center text-sm font-medium text-forest-700 hover:text-forest-900 hover:underline underline-offset-2 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
     >
-      Sign Out
+      Sign out
     </button>
   );
 }

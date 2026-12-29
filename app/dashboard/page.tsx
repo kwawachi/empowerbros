@@ -2,6 +2,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import SignOutButton from "@/components/SignOutButton";
 import AiChat from "@/components/AiChat";
@@ -54,135 +55,123 @@ export default async function DashboardPage() {
   const displayName = session.user.name || session.user.email?.split("@")[0] || "Bro";
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-[#09070f] to-[#1a1535]">
-      {/* NAV */}
-      <nav className="bg-[#0f0a1e]/95 border-b border-purple-500/15 px-6 sticky top-0 z-50 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto flex items-center justify-between py-2">
-          <Link href="/" className="flex items-center gap-3">
-            <img src="/logo.png" alt="EmpowerBros" className="h-28 w-auto object-contain" />
+    <main className="site min-h-screen overflow-x-clip bg-paper text-ink">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-line bg-paper/90 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex h-14 sm:h-15 max-w-6xl items-center justify-between gap-4">
+          <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded" aria-label="EmpowerBros home">
+            <Image src="/brand/logo-mark.png" alt="" width={40} height={48} priority className="h-9 w-auto" />
+            <span className="text-lg font-semibold tracking-tight text-ink">EmpowerBros</span>
           </Link>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-purple-300 hidden sm:block">
-              Hey, <strong>{displayName}</strong> 👋🏽
+          <div className="flex items-center gap-5">
+            <span className="hidden text-sm text-muted-ink sm:block">
+              Signed in as <span className="font-medium text-ink">{displayName}</span>
             </span>
             <SignOutButton />
           </div>
         </div>
-      </nav>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-6 py-10">
-        {/* Welcome Section */}
-        <section className="mb-10 flex items-center gap-3">
-          <span className="text-3xl leading-none">👋🏽</span>
-          <div>
-            <h1 className="text-2xl font-black text-white leading-tight">
-              Welcome back, {displayName}
-            </h1>
-            <p className="text-purple-400 text-sm mt-0.5">Your safe space for peer support and mental wellbeing</p>
-          </div>
+      <div className="mx-auto max-w-3xl pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-8 sm:pt-12 pb-[max(3rem,env(safe-area-inset-bottom))]">
+        {/* Welcome */}
+        <section className="mb-10 sm:mb-12">
+          <p className="eyebrow">Your space</p>
+          <h1 className="text-[clamp(1.6rem,1.25rem+1.6vw,1.875rem)] leading-tight tracking-tight [overflow-wrap:anywhere]">Welcome back, {displayName}</h1>
+          <p className="mt-2 text-base font-light text-muted-ink">A safe space for peer support and looking after your mind.</p>
         </section>
 
         {/* Empower AI */}
-        <section className="mb-10">
-          <h2 className="text-white font-bold text-base mb-3">Empower AI</h2>
+        <section className="mb-14" aria-labelledby="dash-ai">
+          <h2 id="dash-ai" className="mb-3 text-lg">Empower AI</h2>
           <AiChat />
         </section>
 
         {/* Your Stories */}
-        <section className="mb-10">
-          <div className="flex items-center justify-between mb-4">
+        <section className="mb-14" aria-labelledby="dash-stories">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
             <div>
-              <h2 className="text-white font-bold text-base">Your Stories</h2>
-              <p className="text-purple-400 text-xs mt-0.5">
+              <h2 id="dash-stories" className="text-lg">Your stories</h2>
+              <p className="mt-0.5 text-sm text-muted-ink">
                 {userStories.length === 0
                   ? "Your journey starts with one story."
                   : `${userStories.length} stor${userStories.length === 1 ? "y" : "ies"} shared`}
               </p>
             </div>
-            <Link
-              href="/new-story"
-              className="px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-full transition-colors"
-            >
-              + New Story
+            <Link href="/new-story" className="go min-h-11 text-[15px] sm:text-sm">
+              Write a story
             </Link>
           </div>
 
           {userStories.length === 0 ? (
-            <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-8 text-center">
-              <div className="text-3xl mb-3">✍️</div>
-              <h3 className="text-white font-bold mb-1 text-sm">Share your first story</h3>
-              <p className="text-purple-400 text-xs">
+            <div className="rounded-xl border border-dashed border-line bg-white p-6 sm:p-8 text-center">
+              <h3 className="mb-1 text-base">Share your first story</h3>
+              <p className="text-sm font-light text-muted-ink">
                 Your story matters. Sharing it helps others realise they are not alone.
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <ul className="space-y-3">
               {userStories.map((story) => (
-                <div
+                <li
                   key={story.id}
-                  className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-5 hover:border-purple-400/40 transition-colors"
+                  className="rounded-xl border border-line bg-white p-5 transition-colors hover:border-muted-ink/40"
                 >
-                  <h3 className="text-white font-bold text-sm mb-1">{story.title}</h3>
-                  <p className="text-purple-300 text-xs mb-3 line-clamp-2">
+                  <h3 className="mb-1 text-base [overflow-wrap:anywhere]">{story.title}</h3>
+                  <p className="mb-3 line-clamp-2 text-[15px] sm:text-sm font-light text-muted-ink [overflow-wrap:anywhere]">
                     {story.excerpt || story.content}
                   </p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-purple-500">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs text-muted-ink">
                       {new Date(story.createdAt).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "long",
                         year: "numeric",
                       })}
                     </span>
-                    <span className="text-xs bg-purple-900/50 text-purple-300 px-3 py-1 rounded-full">
+                    <span className="rounded-md border border-line px-2 py-0.5 text-xs font-medium tracking-wide text-muted-ink">
                       {story.status}
                     </span>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
 
-        <EventsSection events={EVENTS} />
+        <EventsSection events={EVENTS} className="mb-16" />
 
-        {/* Stories Feed - All Community Stories */}
-        <section>
-          <h2 className="text-white font-bold text-base mb-4">Community Stories</h2>
+        {/* Community Stories */}
+        <section aria-labelledby="dash-community">
+          <h2 id="dash-community" className="mb-4 border-b border-line pb-3 text-lg">Community stories</h2>
           {allStories.length === 0 ? (
-            <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-12 text-center">
-              <p className="text-purple-300">No stories shared yet. Be the first to share!</p>
+            <div className="rounded-xl border border-dashed border-line bg-white p-6 sm:p-10 text-center">
+              <p className="font-light text-muted-ink">No stories shared yet. Be the first to share.</p>
             </div>
           ) : (
-            <div className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-4">
               {allStories.map((story) => (
-                <div
-                  key={story.id}
-                  className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-6 hover:border-purple-400/40 transition-colors"
-                >
+                <li key={story.id} className="rounded-xl border border-line bg-white p-5 sm:p-6 transition-colors hover:border-muted-ink/40">
                   {story.tag && (
-                    <span className="text-xs text-purple-400 font-bold tracking-wider uppercase">
+                    <span className="text-xs font-medium uppercase tracking-wider text-forest-700">
                       {story.tag}
                     </span>
                   )}
-                  <h3 className="text-white font-bold text-lg mt-3 mb-3 line-clamp-2">
-                    {story.title}
-                  </h3>
-                  <p className="text-purple-300 text-sm leading-relaxed line-clamp-3 mb-4">
+                  <h3 className="mb-2 mt-2 line-clamp-2 text-lg [overflow-wrap:anywhere]">{story.title}</h3>
+                  <p className="mb-4 line-clamp-3 text-[15px] sm:text-sm font-light leading-relaxed text-muted-ink [overflow-wrap:anywhere]">
                     {story.excerpt || story.content}
                   </p>
-                  <div className="flex items-center justify-between pt-4 border-t border-purple-500/10">
-                    <div>
-                      <p className="text-white text-sm font-bold">{story.author}</p>
-                      <p className="text-purple-400 text-xs">{story.location}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-ink">{story.author}</p>
+                      <p className="text-xs text-muted-ink">{story.location}</p>
                     </div>
-                    <span className="text-xs text-purple-400">
+                    <span className="text-xs text-muted-ink">
                       {new Date(story.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
       </div>

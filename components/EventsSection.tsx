@@ -1,10 +1,119 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 
 type Event = { day: string; month: string; title: string; detail: string };
+
+const fieldLabel = "block text-sm font-medium text-ink mb-1";
+const fieldInput =
+  "w-full min-w-0 h-11 rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-muted-ink/80 outline-none focus:border-forest-700 focus-visible:ring-2 focus-visible:ring-forest-700/30";
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Lean modal shell: white card. On open, focus moves to the first field; Tab and Shift+Tab stay
+// inside the card; Escape and a backdrop tap close it. The page behind does not scroll while open.
+// The caller returns focus to the trigger on close.
+function Dialog({
+  titleId,
+  onClose,
+  className = "",
+  children,
+}: {
+  titleId: string;
+  onClose: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const focusables = () =>
+      Array.from(box.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
+
+    const first = box.querySelector<HTMLElement>("input, select, textarea, a[href], button:not([data-close])");
+    (first ?? box).focus();
+
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (e.key !== "Tab" || !box) return;
+      const list = focusables();
+      if (list.length === 0) {
+        e.preventDefault();
+        box.focus();
+        return;
+      }
+      const head = list[0];
+      const tail = list[list.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = !!active && box.contains(active);
+      if (e.shiftKey && (!inside || active === head || active === box)) {
+        e.preventDefault();
+        tail.focus();
+      } else if (!e.shiftKey && (!inside || active === tail)) {
+        e.preventDefault();
+        head.focus();
+      }
+    }
+    // If focus escapes some other way (screen reader, browser UI), bring it back.
+    function onFocusIn(e: FocusEvent) {
+      if (box && !box.contains(e.target as Node)) (focusables()[0] ?? box).focus();
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocusIn);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocusIn);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 py-4 bg-black/50 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        ref={boxRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`w-full max-h-full overflow-y-auto overscroll-contain bg-white text-ink rounded-lg border border-line p-5 sm:p-7 shadow-lg outline-none ${className}`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      data-close
+      aria-label="Close"
+      onClick={onClose}
+      className="min-h-11 -mr-2 px-2 text-sm font-medium text-muted-ink hover:text-ink hover:underline underline-offset-4"
+    >
+      Close
+    </button>
+  );
+}
 
 function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () => void }) {
   const EVENTS_LIST = [
@@ -14,6 +123,9 @@ function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () =
     "Opening Applications for Peer Counsellor Training",
   ];
 
+  const uid = useId();
+  const titleId = `${uid}-title`;
+
   const [form, setForm] = useState({
     name: "", surname: "", age: "", contact: "",
     event: eventTitle === "Sponsorship" ? "Sponsorship" : eventTitle,
@@ -22,6 +134,12 @@ function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () =
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const doneRef = useRef<HTMLButtonElement>(null);
+
+  // The submit button disappears on success: move focus to "Done" so it is not lost.
+  useEffect(() => {
+    if (done) doneRef.current?.focus();
+  }, [done]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -47,179 +165,162 @@ function EventModal({ eventTitle, onClose }: { eventTitle: string; onClose: () =
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="w-full max-w-md bg-[#0f0a1e] border border-purple-500/20 rounded-2xl p-7 shadow-2xl shadow-purple-950/60">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <div className="text-[10px] font-black text-purple-500 tracking-[.16em] uppercase mb-1">Register interest</div>
-            <h3 className="font-black text-white text-base leading-tight">Join the event</h3>
-          </div>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-white hover:bg-white/5 rounded-full transition-colors"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+    <Dialog titleId={titleId} onClose={onClose} className="max-w-md">
+      <div className="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <p className="eyebrow">Register interest</p>
+          <h2 id={titleId} className="text-xl font-semibold leading-tight">Join the event</h2>
+        </div>
+        <CloseButton onClose={onClose} />
+      </div>
+
+      {done ? (
+        <div className="py-2" role="status">
+          <p className="font-medium text-ink mb-1">You are registered.</p>
+          <p className="text-sm text-muted-ink mb-5">We will be in touch with details closer to the event.</p>
+          <button ref={doneRef} type="button" onClick={onClose} className="btn !h-11">
+            Done
           </button>
         </div>
-
-        {done ? (
-          <div className="text-center py-6">
-            <div className="w-12 h-12 bg-purple-700/30 border border-purple-500/30 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">✦</div>
-            <p className="font-bold text-white mb-1">You are registered!</p>
-            <p className="text-xs text-gray-500 mb-5">We will be in touch with details closer to the event.</p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-6 py-2.5 bg-purple-700 hover:bg-purple-600 text-white font-bold text-sm rounded-full transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">First name</label>
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="First name"
-                  className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white placeholder-purple-500/30 outline-none focus:border-purple-400/50 transition-colors"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">Surname</label>
-                <input
-                  required
-                  value={form.surname}
-                  onChange={(e) => setForm({ ...form, surname: e.target.value })}
-                  placeholder="Surname"
-                  className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white placeholder-purple-500/30 outline-none focus:border-purple-400/50 transition-colors"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">Age</label>
-                <input
-                  type="number"
-                  min="10"
-                  max="99"
-                  value={form.age}
-                  onChange={(e) => setForm({ ...form, age: e.target.value })}
-                  placeholder="Your age"
-                  className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white placeholder-purple-500/30 outline-none focus:border-purple-400/50 transition-colors"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">Contact</label>
-                <input
-                  required
-                  value={form.contact}
-                  onChange={(e) => setForm({ ...form, contact: e.target.value })}
-                  placeholder="Phone or email"
-                  className="w-full bg-white/5 border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white placeholder-purple-500/30 outline-none focus:border-purple-400/50 transition-colors"
-                />
-              </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={`${uid}-name`} className={fieldLabel}>First name</label>
+              <input
+                id={`${uid}-name`}
+                required
+                autoComplete="given-name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className={fieldInput}
+              />
             </div>
             <div>
-              <label className="text-[10px] font-black text-purple-400 uppercase tracking-widest block mb-1">Event</label>
-              <select
-                title="Select event"
-                value={form.event}
-                onChange={(e) => setForm({ ...form, event: e.target.value, sponsorship: e.target.value === "Sponsorship" })}
-                className="w-full bg-[#0f0a1e] border border-purple-500/20 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-purple-400/50 transition-colors"
-              >
-                {EVENTS_LIST.map((ev) => <option key={ev} value={ev}>{ev}</option>)}
-                <option value="Sponsorship">Interested in Sponsorship</option>
-              </select>
+              <label htmlFor={`${uid}-surname`} className={fieldLabel}>Surname</label>
+              <input
+                id={`${uid}-surname`}
+                required
+                autoComplete="family-name"
+                value={form.surname}
+                onChange={(e) => setForm({ ...form, surname: e.target.value })}
+                className={fieldInput}
+              />
             </div>
-            <label className="flex items-center gap-3 cursor-pointer group">
-              <div
-                className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 transition-colors ${form.sponsorship ? "bg-purple-600 border-purple-500" : "border-purple-500/30 bg-white/5"}`}
-                onClick={() => setForm({ ...form, sponsorship: !form.sponsorship, event: !form.sponsorship ? "Sponsorship" : EVENTS_LIST[0] })}
-              >
-                {form.sponsorship && (
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                )}
-              </div>
-              <span className="text-xs text-gray-400 group-hover:text-gray-300 transition-colors">I am interested in sponsoring EmpowerBros</span>
-            </label>
-            {error && (
-              <p className="text-xs text-red-400 bg-red-950/30 border border-red-500/20 rounded-xl px-3 py-2.5">{error}</p>
-            )}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-purple-700 hover:bg-purple-600 text-white font-black text-sm rounded-full transition-colors disabled:opacity-40 mt-1"
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={`${uid}-age`} className={fieldLabel}>Age</label>
+              <input
+                id={`${uid}-age`}
+                type="number"
+                min="10"
+                max="99"
+                value={form.age}
+                onChange={(e) => setForm({ ...form, age: e.target.value })}
+                className={fieldInput}
+              />
+            </div>
+            <div>
+              <label htmlFor={`${uid}-contact`} className={fieldLabel}>Contact</label>
+              <input
+                id={`${uid}-contact`}
+                required
+                value={form.contact}
+                onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                placeholder="Phone or email"
+                className={fieldInput}
+              />
+            </div>
+          </div>
+          <div>
+            <label htmlFor={`${uid}-event`} className={fieldLabel}>Event</label>
+            <select
+              id={`${uid}-event`}
+              value={form.event}
+              onChange={(e) => setForm({ ...form, event: e.target.value, sponsorship: e.target.value === "Sponsorship" })}
+              className={fieldInput}
             >
+              {EVENTS_LIST.map((ev) => <option key={ev} value={ev}>{ev}</option>)}
+              <option value="Sponsorship">Interested in Sponsorship</option>
+            </select>
+          </div>
+          <label htmlFor={`${uid}-sponsor`} className="flex items-center gap-3 min-h-11 cursor-pointer text-sm text-ink/85">
+            <input
+              id={`${uid}-sponsor`}
+              type="checkbox"
+              checked={form.sponsorship}
+              onChange={() =>
+                setForm({ ...form, sponsorship: !form.sponsorship, event: !form.sponsorship ? "Sponsorship" : EVENTS_LIST[0] })
+              }
+              className="h-4 w-4 shrink-0 accent-forest-700"
+            />
+            I am interested in sponsoring EmpowerBros
+          </label>
+          {error && (
+            <p role="alert" className="text-sm text-crisis border-l-2 border-crisis pl-3">{error}</p>
+          )}
+          <div>
+            <button type="submit" disabled={loading} className="btn !h-11">
               {loading ? "Submitting…" : "Register interest"}
             </button>
-          </form>
-        )}
-      </div>
-    </div>
+          </div>
+        </form>
+      )}
+    </Dialog>
   );
 }
 
 function AuthGateModal({ onClose }: { onClose: () => void }) {
+  const titleId = `${useId()}-title`;
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="w-full max-w-sm bg-[#0f0a1e] border border-purple-500/20 rounded-2xl p-7 shadow-2xl shadow-purple-950/60 text-center">
-        <div className="w-12 h-12 bg-purple-900/50 border border-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-purple-400">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </div>
-        <h3 className="font-black text-white text-base mb-1">Sign in to register</h3>
-        <p className="text-xs text-purple-400 mb-6 leading-relaxed">
-          Create a free account or sign in to register your interest for this event.
-        </p>
-        <div className="flex gap-2 justify-center mb-4">
-          <Link
-            href="/register"
-            className="px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-full transition-colors"
-          >
-            Sign Up Free
-          </Link>
-          <Link
-            href="/login"
-            className="px-5 py-2.5 border border-purple-500/40 hover:border-purple-400/60 text-purple-300 text-xs font-bold rounded-full transition-colors"
-          >
-            Sign In
-          </Link>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-xs text-gray-600 hover:text-gray-400 transition-colors"
-        >
-          Maybe later
-        </button>
+    <Dialog titleId={titleId} onClose={onClose} className="max-w-sm">
+      <div className="flex items-start justify-between gap-4 mb-2">
+        <h2 id={titleId} className="text-xl font-semibold leading-tight">Sign in to register</h2>
+        <CloseButton onClose={onClose} />
       </div>
-    </div>
+      <p className="text-sm text-muted-ink mb-5 leading-relaxed">
+        Create a free account or sign in to register your interest for this event.
+      </p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <Link href="/register" className="btn !h-11">
+          Sign up free
+        </Link>
+        <Link href="/login" className="go min-h-11">
+          Sign in
+        </Link>
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-3 min-h-11 text-sm text-muted-ink hover:text-ink hover:underline underline-offset-4"
+      >
+        Maybe later
+      </button>
+    </Dialog>
   );
 }
 
-export default function EventsSection({ events, requireAuth }: { events: Event[]; requireAuth?: boolean }) {
+export default function EventsSection({
+  events,
+  requireAuth,
+  title = "Events this year",
+  className = "",
+}: {
+  events: Event[];
+  requireAuth?: boolean;
+  /** Small heading above the list. Pass null when the page already has its own heading. */
+  title?: string | null;
+  /** Outer spacing; the homepage section already has its own padding. */
+  className?: string;
+}) {
   const [activeEvent, setActiveEvent] = useState<string | null>(null);
   const [showAuthGate, setShowAuthGate] = useState(false);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const { data: session, status } = useSession();
 
-  function handleInterested(eventTitle: string) {
+  function handleInterested(eventTitle: string, trigger: HTMLElement) {
+    triggerRef.current = trigger;
     if (requireAuth && status !== "loading" && !session) {
       setShowAuthGate(true);
     } else {
@@ -227,54 +328,54 @@ export default function EventsSection({ events, requireAuth }: { events: Event[]
     }
   }
 
+  function closeAndRestoreFocus(close: () => void) {
+    close();
+    const el = triggerRef.current;
+    if (el) requestAnimationFrame(() => el.focus());
+  }
+
   return (
-    <section className="mb-16">
+    <section className={className}>
       {activeEvent !== null && (
-        <EventModal eventTitle={activeEvent} onClose={() => setActiveEvent(null)} />
+        <EventModal eventTitle={activeEvent} onClose={() => closeAndRestoreFocus(() => setActiveEvent(null))} />
       )}
       {showAuthGate && (
-        <AuthGateModal onClose={() => setShowAuthGate(false)} />
+        <AuthGateModal onClose={() => closeAndRestoreFocus(() => setShowAuthGate(false))} />
       )}
 
-      <h2 className="text-white font-bold text-2xl mb-6">Upcoming Events</h2>
+      {title && <h3 className="text-lg font-medium mt-8 mb-2">{title}</h3>}
 
-      <div className="flex flex-col gap-4">
+      <ul className="mt-6 border-t border-line">
         {events.map((event) => (
-          <div
+          <li
             key={event.title}
-            className="flex gap-5 bg-purple-950/30 border border-purple-500/20 rounded-2xl p-5 hover:border-purple-400/40 transition-colors group"
+            className="grid grid-cols-[3.25rem_1fr] min-[560px]:grid-cols-[4rem_1fr_auto] gap-x-4 items-start min-[560px]:items-center pt-4 pb-1 min-[560px]:py-4 border-b border-line"
           >
-            <div className="min-w-[52px] bg-purple-700 group-hover:bg-purple-600 rounded-xl flex flex-col items-center justify-center p-2 text-center flex-shrink-0 transition-colors">
-              <span className="text-xl font-black text-white leading-none">{event.day}</span>
-              <span className="text-[9px] font-bold text-purple-200 uppercase tracking-wider">{event.month}</span>
-            </div>
-            <div className="flex-1 min-w-0 flex flex-col justify-center">
-              <h3 className="text-white font-bold text-base mb-1">{event.title}</h3>
-              <p className="text-purple-400 text-sm">{event.detail}</p>
+            <span className="row-span-2 min-[560px]:row-span-1 text-xs font-medium uppercase leading-tight text-muted-ink">
+              <span className="block text-2xl font-semibold normal-case text-ink">{event.day}</span>
+              {event.month}
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-base font-medium text-ink leading-snug">{event.title}</h3>
+              <p className="text-[15px] text-muted-ink">{event.detail}</p>
             </div>
             <button
               type="button"
-              onClick={() => handleInterested(event.title)}
-              className="flex-shrink-0 self-center flex items-center gap-1.5 text-[11px] font-bold text-purple-300 border border-purple-500/25 hover:border-purple-400/60 hover:bg-purple-900/20 rounded-full px-4 py-2 transition-all duration-200"
+              onClick={(e) => handleInterested(event.title, e.currentTarget)}
+              className="go min-h-11 col-start-2 min-[560px]:col-start-auto justify-self-start min-[560px]:justify-self-end !items-start min-[560px]:!items-center pt-1 min-[560px]:pt-0 bg-transparent border-0 px-0 pb-0 cursor-pointer text-[15px]"
             >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-              </svg>
-              Interested
+              I&apos;m interested
             </button>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <div className="mt-5">
+      <div className="mt-3">
         <button
           type="button"
-          onClick={() => handleInterested("Sponsorship")}
-          className="inline-flex items-center gap-2 text-xs text-purple-500 hover:text-purple-300 border border-purple-500/15 hover:border-purple-500/40 rounded-full px-5 py-2.5 transition-all"
+          onClick={(e) => handleInterested("Sponsorship", e.currentTarget)}
+          className="go min-h-11 bg-transparent border-0 p-0 cursor-pointer text-[15px]"
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-          </svg>
           Interested in sponsoring EmpowerBros?
         </button>
       </div>
