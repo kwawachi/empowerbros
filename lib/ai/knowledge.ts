@@ -170,7 +170,7 @@ export const PASSAGES: Passage[] = [
     topic: "About EmpowerBros",
     keywords: ["empowerbros", "peer circle", "peer support", "join", "volunteer", "event", "events", "who are you", "what is this", "founder", "team"],
     text:
-      "EmpowerBros is a youth-led, peer-led mental health initiative in Lilongwe, founded by Christopher Chisi. It runs weekly peer support circles of 8 to 10 young people in schools, sports and arts activities, and stigma-reduction workshops, and refers people to professional care. It was a USAID Youth Well-Being Prize top 50 finalist from 4,300 applications. Contact the team on 0997 079 810 or 0990 374 881, or empowerbrosmw@gmail.com.",
+      "EmpowerBros is a youth-led, peer-led mental health initiative in Lilongwe, founded by Christopher Chisi. It runs weekly peer support circles of 8 to 10 young people in schools, sports and arts activities, and stigma-reduction workshops, and refers people to professional care. EmpowerBros says it was a USAID Youth Well-Being Prize finalist in 2024. Contact the team on 0997 079 810 or 0990 374 881, or empowerbrosmw@gmail.com.",
     source: EB,
   },
   {

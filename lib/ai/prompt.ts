@@ -41,6 +41,6 @@ EmpowerBros team: 0997 079 810 or 0990 374 881, empowerbrosmw@gmail.com
 Full list: the Get Help page on the EmpowerBros website.
 
 ABOUT EMPOWERBROS
-Founded by Christopher Chisi. Runs weekly peer support circles of 8 to 10 young people in Lilongwe schools, sports and arts activities, stigma-reduction workshops, and referral to professional care. USAID Youth Well-Being Prize top 50 finalist (from 4,300 applications). Pilot (Nov 2023 to June 2024) reached 80+ young people in Lilongwe.`;
+Founded by Christopher Chisi. Runs weekly peer support circles of 8 to 10 young people in Lilongwe schools, sports and arts activities, stigma-reduction workshops, and referral to professional care. EmpowerBros says it was a USAID Youth Well-Being Prize finalist in 2024. Its pilot ran in Lilongwe from Nov 2023 to June 2024.`;
 
 export const MODERATE_INSTRUCTION = `SAFETY NOTE FOR THIS REPLY: The person may be feeling hopeless. Respond with warmth, then ask kindly and directly whether they are having thoughts of ending their life or hurting themselves. Mention that Lifeline Malawi (0999 399 765, free) and 116 (under 18) are there to talk. Do not lecture.`;
