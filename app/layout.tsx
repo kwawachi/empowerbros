@@ -8,7 +8,7 @@ import { SessionProvider } from "next-auth/react";
 const figtree = Figtree({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], display: "swap", variable: "--font-figtree" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://empowerbros-kappa.vercel.app"),
+  metadataBase: new URL("https://empowerbros.vercel.app"),
   title: {
     default: "EmpowerBros | Peer-led mental health support for youth in Malawi",
     template: "%s | EmpowerBros",
